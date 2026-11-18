@@ -1,0 +1,14 @@
+' Change 1677: a local copy of a system (lowlevel.dat) library is used in place of the system library.
+' Expect: Information: ...random.h is used in place of the system library random.h
+' Expect: InitRandom loads the fixed seed 1234 (movlw 210 / movlw 4) and Randomize reads TIMER1 (RANDOMIZE_SEED from the local #script).
+' Before 1677 both copies were loaded: two #scripts, every Sub twice, and the build failed.
+#chip 16F1825, 32
+#option Explicit
+#include "random.h"
+
+Dim RandomValue As Byte
+
+Randomize
+Do
+  RandomValue = Random
+Loop
