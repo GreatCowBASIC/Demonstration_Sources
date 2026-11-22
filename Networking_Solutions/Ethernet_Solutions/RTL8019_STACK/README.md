@@ -11,8 +11,9 @@ The original Microchip PICDEM.net (DM163004): PIC16F877 at 19.6608 MHz, RTL8019A
 | `021_PICDEMNET_Solution.gcb` | The program: configuration, frame handling (ARP, ICMP, TCP), HTTP responses, LCD |
 | `webpages\PageHome.htm` | The page `/` (converted to PageHome.GCB when compiled; one table, 2001 bytes - close to the converter's ~2024-byte table limit) |
 | `README.md` | This description |
+| `RTL8019_TCPIP_Layers.html` | the TCP/IP layers and where this minimal solution sits: its own code for ARP, IPv4, ping, TCP and HTTP, the RTL8019AS for the MAC and PHY (open in a browser) |
 
-Shared code: `..\libraries\RTL8019_Driver.h` (the RTL8019AS: start-up, remote DMA, receive ring, send) and `..\hardware\16f877\hardwareconfig.h` (the board). Board tests in `..\Project_Support\board_tests\`: `PICDEMNET_LEDS.gcb` (LED walk), `PICDEMNET_LCD.gcb` (LCD only), `PICDEMNET_BOARD.gcb` (pots, switch, LEDs, RTL8019AS ID "Pp").
+Shared code: `..\..\libraries\RTL8019_Driver.h` (the RTL8019AS: start-up, remote DMA, receive ring, send) and `..\hardware\16f877\hardwareconfig.h` (the board). Board tests in `..\Project_Support\board_tests\`: `PICDEMNET_LEDS.gcb` (LED walk), `PICDEMNET_LCD.gcb` (LCD only), `PICDEMNET_BOARD.gcb` (pots, switch, LEDs, RTL8019AS ID "Pp").
 
 ## How it fits
 

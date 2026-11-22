@@ -2,7 +2,7 @@
 // Test 022 - WIZnet W5200 / W5500: the 020 web site and MQTT over the chip's sockets
 //
 // Test 020 (18F47Q43 build) on a WIZnet W5200 (or W5500) module in place of the ENC28J60. The chip does ARP, IP, ping and
-// TCP; WIZ_Stack.h gives the unchanged ENC28J60_HTTP.h, ENC28J60_MQTT.h and ENC28J60_Console.h their TCP calls on the
+// TCP; WIZ_Stack.h gives the unchanged NET_HTTP.h, NET_MQTT.h and NET_Console.h their TCP calls on the
 // chip's sockets: serial console, web site (dashboard, /c, /s, /v, /t0-/t7), MQTT with Home Assistant. UDP on the chip's
 // UDP socket: DHCP (fixed .121 as the fall-back), SNTP (time.nist.gov by DNS), DNS, syslog to the NAS.
 //
@@ -10,15 +10,21 @@
 // Libraries (ENC28J60\libraries): WIZ_Stack.h (WIZ_Driver.h from the board file)
 // Configuration and testing: README.md in this folder
 //
-// Console commands (serial 115200 8N1):
-//   ?  help        d  WIZnet status (version, MAC, addresses, link, sockets)        h  show the address
-//   p  statistics (STACK_STATS)    l  syslog test message    t  show the time    y  update the time now
-//   w  renew the lease (or get one)    n  look up DNS_NAME1-3
+// Console commands (serial 115200 8N1; keys of switched-off modules are not there):
+//   ?  help                  h  show the address       d  WIZnet status (version, MAC, addresses, link, sockets,
+//                                                         SPI error flags)
+//   p  statistics                                                                    (STACK_STATS)
+//   i  ping router           e  ping the address typed next                          (STACK_PING)
+//   l  send a syslog test message                                                    (STACK_SYSLOG)
+//   t  show the time         y  update the time now                                  (STACK_SNTP)
+//   w  renew the lease (or get one)                                                  (STACK_DHCP)
+//   n  look up DNS_NAME1-3                                                           (STACK_DNS)
 //      "failed <n>": 1 no DNS server, 2 bad name, 3 no answer, 4 name not found, 5 server error
+//   u  serial/UDP counters: sent, received, rejected, unreachable                    (STACK_SERIAL_UDP)
 //
 //@author    Evan R. Venn
 //@licence   GPL
-//@date      07/11/2026
+//@date      21/11/2026
 //
 // Changes:
 //   03/11/2026  First version, from 020_FULLSTACK_Solution18F.gcb: WIZ_Stack.h, .121 / MAC :08, no UDP modules,
@@ -32,13 +38,16 @@
 //   07/11/2026  Home page: Config, Solution and Auto Update on their own line; Update button beside Auto Update while
 //               it is off (one reading); the Auto Update choice is kept by the browser (a reload or a toggle no
 //               longer turns it on again)
+//   21/11/2026  A time answer rejected by the board option SNTP_MAX_STEP_S: console and syslog "Time answer rejected,
+//               n so far", asked again in 60 s
+//   21/11/2026  Header: the full list of console keys (i, e, u were missing)
 //--------------------------------------------------------------------------------------------------------------------------------
 
     #option explicit
 
 // ----- Hardware: chip, supply, pins, PPS, serial port, SPI speed
 
-    #option IncludePath "..\libraries;..\hardware\18F47Q43_WIZ-8"
+    #option IncludePath "..\..\libraries;..\hardware\18F47Q43_WIZ-8"
     // Serial speed: the serial console
     #define USART_BAUD_RATE 115200
     // The WIZnet module: 5200 or 5500
@@ -198,7 +207,7 @@
         End
     End If
     #if STACK_CONSOLE <> 0
-        ShowENCStatus
+        NET_ShowStatus
     #endif
 
     Stack_Init
@@ -239,7 +248,7 @@
 
     LastSecond = Millis()
     Do Forever
-        ENC_Service
+        NET_Service
         #if STACK_SERIAL_UDP = 1
             SerUdp_Service
         #endif
@@ -290,7 +299,7 @@ Sub DoCommand(In CommandChar)
         Case "?"
             PrintHelp
         Case "d"
-            ShowENCStatus
+            NET_ShowStatus
         #if STACK_STATS = 1
         Case "p"
             Stack_PrintStats
@@ -430,6 +439,24 @@ Sub UpdateTime
             End If
         #endif
     Else
+        #ifdef SNTP_MAX_STEP_S
+            // An answer far from the running time (board option SNTP_MAX_STEP_S): not used, asked again in 60 s
+            If SNTP_Rejected = 1 Then
+                #if STACK_CONSOLE <> 0
+                    CONSOLE_Print "answer rejected (" : CONSOLE_Number SNTP_Rejects : CONSOLE_Print ")" : CONSOLE_CRLF
+                #endif
+                #if STACK_SYSLOG = 1
+                    If Syslog_Begin Then
+                        Syslog_Text "Time answer rejected, "
+                        Syslog_Number SNTP_Rejects
+                        Syslog_Text " so far"
+                        Syslog_End
+                    End If
+                #endif
+                SntpCountdown = 60
+                Exit Sub
+            End If
+        #endif
         #if STACK_CONSOLE <> 0
             CONSOLE_Print "no answer" : CONSOLE_CRLF
         #endif
@@ -455,7 +482,7 @@ End Sub
 #endif
 #endif
 
-// ----- Web site: the functions ENC28J60_HTTP.h calls
+// ----- Web site: the functions NET_HTTP.h calls
 
 Function HTTP_Route(In PathChar) As Byte
     // "/" dashboard, "/c" configuration, "/s" solution (firmware, time), "/v" values; anything else 404
@@ -701,10 +728,10 @@ Sub HTTP_Action(In ActionNo)
     LATD = LATD Xor ActionMask
 End Sub
 
-// ----- MQTT: the functions ENC28J60_MQTT.h calls
+// ----- MQTT: the functions NET_MQTT.h calls
 
 Sub MQTT_BuildValues
-    // The payload for enc28j60/values: the first five values of /v (PageValues.h), each 0 replaced by a value, then }.
+    // The payload for MQTT_TOPIC_VALUES: the first five values of /v (PageValues.h), each 0 replaced by a value, then }.
     // Not all twelve: the message must fit MQTT_TX_SIZE (100 bytes) - with the time values it was cut short
     Dim JsonIndex, JsonLength As Word
     Dim JsonByte, JsonValueNo As Byte
@@ -743,7 +770,7 @@ Function MQTT_DiscoveryByte(In DiscoveryIndex As Word) As Byte
 End Function
 
 Sub MQTT_Command(In CommandPin, In CommandSet)
-    // enc28j60/led/<CommandPin>: set, clear or toggle PORTD pin 0 to 7 (made an output), as the web Toggle buttons do
+    // <MQTT_COMMAND_PREFIX><CommandPin>: set, clear or toggle PORTD pin 0 to 7 (made an output), as the web Toggle buttons do
     Dim CommandMask As Byte
     If CommandPin < 48 Then Exit Sub
     If CommandPin > 55 Then Exit Sub
@@ -809,7 +836,7 @@ Sub WaitServicing(In WaitMs As Word)
     Dim WaitStart As Long
     WaitStart = Millis()
     Do While Millis() - WaitStart < WaitMs
-        ENC_Service
+        NET_Service
     Loop
 End Sub
 

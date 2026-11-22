@@ -12,12 +12,12 @@
 //   WIZ_CHIP               optional: 5200 or 5500 compiles that chip only; left out, the chip is found at start-up
 //
 // Board: PIC18F47Q43 (40-pin), 64 MHz internal oscillator; module CS RA5, RESET RB4;
-//        SPI1 SCK RB1, SDI RB0 (from the module's MISO), SDO RB3 (to the module's MOSI); W5200 PWDN to GND;
+//        SPI1 SCK RB1, SDI RB0 (from the module's MISO), SDO RB3 (to the module's MOSI); W5200 PWDN to 0V0;
 //        UART1 TX RC6 (and RC5), RX RC7
 //
 //@author    Evan R. Venn
 //@licence   GPL
-//@date      03/11/2026
+//@date      21/11/2026
 //
 // Changes:
 //   03/11/2026  First version, from hardware\18F47Q43\hardwareconfig.h; SPI MasterSlow (1 MHz): at Master (4 MHz)
@@ -30,6 +30,8 @@
 //   03/11/2026  Device name wiz5200-8 (was enc28j60-8): MQTT client ID and topics, DHCP host name
 //   04/11/2026  USART_BAUD_RATE only when the program uses the serial port: the check moved to the stack
 //   04/11/2026  WIZ_CHIP optional (WIZ_Driver.h finds the chip when it is left out); the report shows the build's choice
+//   21/11/2026  SNTP_MAX_STEP_S 10: a time answer far from the running time is not used
+//   21/11/2026  Comments: ground 0V0, supply 3V3
 //--------------------------------------------------------------------------------------------------------------------------------
 
 // ----- Chip
@@ -50,7 +52,7 @@
 
 // ----- Supply voltage
 
-    // The WIZnet modules are 3.3 V devices
+    // The WIZnet modules are 3V3 devices
     #define SYSTEM_VDD_MV 3300
 
 // ----- The module
@@ -67,6 +69,11 @@
     //   MasterFast  8 MHz   43 of 50 (bit errors: pages too long, too short or no answer) - do not use
     // The page time is the PIC building the page, not SPI: more than 4 MHz gains next to nothing
     #define WIZ_SPI_SPEED Master
+
+    // Time answers: this board reads the odd answer wrong (seconds shifted a bit, 21/11/2026). An answer more than
+    // 10 s from the running time is not used unless the next answer agrees with it (NET_SNTP.h). Leave it out to
+    // use every answer
+    #define SNTP_MAX_STEP_S 10
 
     // Hardware start-up. Only one #startup is allowed in a program, so all early set-up is here
     #startup PPSInit, 85

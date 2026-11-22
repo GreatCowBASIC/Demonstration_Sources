@@ -33,7 +33,7 @@
 //   06/11/2026  Web refusal check once a second (TCP_LOG_REFUSED): when the web server connection is held and another
 //               connection is refused (seen for 124 s at 22:06 on .117), print once who holds it - address, port, TCP
 //               state, retransmissions, seconds left - and who was refused; "Web free" with the count when it closes
-//   07/11/2026  Web refusal check for the two web server connections (0 and 3, ENC28J60_TCP.h 07/11/2026): a refusal
+//   07/11/2026  Web refusal check for the two web server connections (0 and 3, NET_TCP.h 07/11/2026): a refusal
 //               means both are held; both holders printed, "Web free" when either listens again
 //   07/11/2026  Home page: Update button beside Auto Update while it is off (one reading); the Auto Update choice is
 //               kept by the browser (a reload or a toggle no longer turns it on again); the page is three tables//--------------------------------------------------------------------------------------------------------------------------------
@@ -42,7 +42,7 @@
 
 // ----- Hardware: chip, supply, pins, PPS, serial port, SPI speed
 
-    #option IncludePath "..\libraries;..\hardware\16f18877"
+    #option IncludePath "..\..\libraries;..\hardware\16f18877"
     // Serial speed: the serial console
     #define USART_BAUD_RATE 115200
     #include <hardwareconfig.h>
@@ -201,7 +201,7 @@
         CONSOLE_Print "ENC28J60 init failed, again in 5 s" : CONSOLE_CRLF
         wait 5 s
     Loop
-    ShowENCStatus
+    NET_ShowStatus
 
     Stack_Init
     // RAM is not cleared at reset
@@ -218,7 +218,7 @@
 
     LastSecond = Millis()
     Do Forever
-        ENC_Service
+        NET_Service
 
         TimeNow = Millis()
         If TimeNow - LastSecond >= 1000 Then
@@ -257,7 +257,7 @@ Sub DoCommand(In CommandChar)
         Case "?"
             PrintHelp
         Case "d"
-            ShowENCStatus
+            NET_ShowStatus
             SpiPrintState
         Case "h"
             PrintNetConfig
@@ -403,7 +403,7 @@ Sub UpdateTime
     End If
 End Sub
 
-// ----- Web site: the functions ENC28J60_HTTP.h calls
+// ----- Web site: the functions NET_HTTP.h calls
 
 Function HTTP_Route(In PathChar) As Byte
     // "/" dashboard, "/c" configuration, "/s" solution (firmware, time), "/v" values; anything else 404
@@ -605,10 +605,10 @@ Sub HTTP_Action(In ActionNo)
     LATD = LATD Xor ActionMask
 End Sub
 
-// ----- MQTT: the functions ENC28J60_MQTT.h calls
+// ----- MQTT: the functions NET_MQTT.h calls
 
 Sub MQTT_BuildValues
-    // The payload for enc28j60/values: the first five values of /v (PageValues.h), each 0 replaced by a value, then }.
+    // The payload for MQTT_TOPIC_VALUES: the first five values of /v (PageValues.h), each 0 replaced by a value, then }.
     // Not all twelve: the message must fit MQTT_TX_SIZE (100 bytes) - with the time values it was cut short
     Dim JsonIndex, JsonLength As Word
     Dim JsonByte, JsonValueNo As Byte
@@ -643,7 +643,7 @@ Function MQTT_DiscoveryByte(In DiscoveryIndex As Word) As Byte
 End Function
 
 Sub MQTT_Command(In CommandPin, In CommandSet)
-    // enc28j60/led/<CommandPin>: set, clear or toggle PORTD pin 0 to 7 (made an output), as the web Toggle buttons do
+    // <MQTT_COMMAND_PREFIX><CommandPin>: set, clear or toggle PORTD pin 0 to 7 (made an output), as the web Toggle buttons do
     Dim CommandMask As Byte
     If CommandPin < 48 Then Exit Sub
     If CommandPin > 55 Then Exit Sub

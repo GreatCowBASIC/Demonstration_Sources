@@ -1,4 +1,4 @@
-// A data logger with a real time clock and a display, on an LGT8F328P (SD_RTCLogger_ILI9341_mega328p.gcb for this
+    // A data logger with a real time clock and a display, on an LGT8F328P (SD_RTCLogger_ILI9341_mega328p.gcb for this
 // chip): SD_RTCLogger_mega328p.gcb with an ILI9341 (320 x 240)
 // that shows the clock, every second, and the data logger: the last sample, the file, lines written and lost.
 //
@@ -167,7 +167,7 @@
     // what is logged: the taps so far (the LGT8F328P has no temperature sensor)
     #define SAMPLE_WHAT     "the taps so far"
     #define SAMPLE_LABEL    "Touches"
-    #define SAMPLE_UNIT     "    "
+    #define SAMPLE_UNIT     " "
     #define SAMPLE_HEAD     "Date,Time,Touches"
 
     // The touch panel (touch_4wire.h): its wires share the display's pins
@@ -303,7 +303,7 @@
         // where the date and the time go on the main screen (ScreenClock: LogLine's characters 1 .. 10 and 12 .. 19)
         LogLine = "No DS1307 ,No clock"
         ScreenStart
-        ScreenStatus("Data Logging and LCD Operations Disabled", SCR_BAD)
+        ScreenStatus("Data Logging & LCD Menu Disabled", SCR_BAD)
         Do
         Loop
     End If
@@ -313,12 +313,12 @@
     ScreenStart
     // the time can be sent for SET_WAIT seconds (T yyyy-mm-dd hh:mm:ss); a stopped clock not set then opens the
     // clock screen
-    ConsoleText("   Time ") : ConsoleLine(LogLine)
+    ConsoleText("Time ") : ConsoleLine(LogLine)
     Dim SendColour As Word              // the prompt red when the clock is stopped (one string: less flash)
     SendColour = SCR_TEXT
     If ClockOK = 0 Then SendColour = SCR_BAD
     ScreenStatus("Send T yyyy-mm-dd hh:mm:ss", SendColour)
-    ConsoleLine("   Send T")
+    ConsoleLine("Send T")
     If ClockSet(SET_WAIT) = 0 Then
         If ClockOK = 0 Then ClockScrOpen
     End If
@@ -357,7 +357,7 @@
             ClockRead
             TickStart
             ScreenStart
-            ConsoleText("   Time ") : ConsoleLine(LogLine)
+            ConsoleText("Time ") : ConsoleLine(LogLine)
         End If
 
         If RTCSec % LOG_EVERY <> 0 Then Goto NextSecond
@@ -383,10 +383,10 @@
                 LinesWritten++
                 ScreenStatus("RTCLOG.CSV: written", SCR_GOOD)
             Else
-                ConsoleText("   No card ")
+                ConsoleText("No card ")
                 LogLost = 1                 // a "Restarted" line before the next line written
                 LinesLost++
-                ScreenStatus("   No card ", SCR_BAD)
+                ScreenStatus("No card ", SCR_BAD)
             End If
         End If
         ConsoleCRLF()
@@ -433,10 +433,10 @@ Sub ScreenTouch
                 If MenuButton = 1 Then
                     If LogRun = 1 Then
                         LogRun = 0
-                        ConsoleLine("   Not logging")
+                        ConsoleLine("Not logging")
                     Else
                         LogRun = 1
-                        ConsoleLine("   Logging")
+                        ConsoleLine("Logging")
                     End If
                 End If
                 If MenuButton = 2 Then
@@ -474,7 +474,7 @@ Sub ScreenDraw
     ScreenFrame
     ScreenClock
     ScreenSample
-    If LogRun = 0 Then ScreenStatus("   Not logging", SCR_BAD)
+    If LogRun = 0 Then ScreenStatus("Not logging", SCR_BAD)
 End Sub
 
 '''The menu: a title and four buttons across the screen, y 30 .. 77, 84 .. 131, 138 .. 185 and 192 .. 239
@@ -816,7 +816,7 @@ Sub DriftHour
         End If
         DsBuf(1) = DecToBcd(DriftPpm)       // bit 7 (CH) clear: the clock runs on
         DsWrite(0, 1)
-        ConsoleLine("   Drift: 1 s")
+        ConsoleLine("Drift: 1 s")
     End If
     DriftSave
 End Sub
@@ -872,9 +872,9 @@ Sub ScreenSample
     GLCDfntDefaultsize = 2
     ScrValue = Str(Sample) + SAMPLE_UNIT        // spaces clear what a longer value left
     GLCDPrint(136, 150, ScrValue, SCR_CLOCK)
-    ScrValue = Str(LinesWritten) + "    "
+    ScrValue = Str(LinesWritten) + " "
     GLCDPrint(136, 174, ScrValue, SCR_GOOD)
-    ScrValue = Str(LinesLost) + "    "
+    ScrValue = Str(LinesLost) + " "
     GLCDPrint(136, 198, ScrValue, SCR_BAD)
 End Sub
 
@@ -1200,7 +1200,7 @@ Function ClockSet(In SetSecs) As Byte
 
     // 14 digits: yyyy mm dd hh mm ss, 2000 .. 2099
     If SetCount <> 14 Or SetDigits(1) <> 2 Or SetDigits(2) <> 0 Then
-        ConsoleLine("   Bad time")
+        ConsoleLine("Bad time")
         Exit Function
     End If
     EdVal(1) = SetDigits(3) * 10 + SetDigits(4)
@@ -1216,7 +1216,7 @@ End Function
 '''or the clock screen): checks the values (a day past the month's end is its last day), works out the day of the
 '''week, and starts the clock. Then the time again from the DS1307, and the screen started again (the I2C transfers
 '''reset it). Returns 1 when set, 0 (and "Bad time") when a value is out of range
-Function ClockStore As Byte
+Function ClockStore As Byte 
     Dim StDow, StDays, StYear As Byte
     ClockStore = 0
     // each value in range (the clock screen's limits)
@@ -1224,7 +1224,7 @@ Function ClockStore As Byte
         ReadTable ClockFieldMin, StYear, StDow
         ReadTable ClockFieldMax, StYear, StDays
         If EdVal(StYear) < StDow Or EdVal(StYear) > StDays Then
-            ConsoleLine("   Bad time")
+            ConsoleLine("Bad time")
             Exit Function
         End If
     Next
@@ -1252,7 +1252,7 @@ Function ClockStore As Byte
     ClockRead
     ScreenStart
     ScreenStatus("Clock set", SCR_GOOD)
-    ConsoleText("   Set ") : ConsoleLine(LogLine)
+    ConsoleText("Set ") : ConsoleLine(LogLine)
     ClockStore = 1
 End Function
 
@@ -1287,23 +1287,23 @@ Function LogStart As Byte
     ConsoleCRLF()
     If FatInit() <> FAT_OK Then
         If FatError = FAT_ERR_NO_DRIVE Then
-            ConsoleText("   No card ") : ConsoleText(Str(SDCError)) : ConsoleText(" ")
+            ConsoleText("No card ") : ConsoleText(Str(SDCError)) : ConsoleText(" ")
             ConsoleLine(Str(SDCR1))    // SDCError, and the card's last answer (255: none)
         Else
-            ConsoleText("   No FAT ") : ConsoleLine(Str(FatError))
+            ConsoleText("No FAT ") : ConsoleLine(Str(FatError))
         End If
         Exit Function
     End If
     If FatOpen("RTCLOG.CSV") <> FAT_OK Then
-        ConsoleText("   Not opened ") : ConsoleLine(Str(FatError))
+        ConsoleText("Not opened ") : ConsoleLine(Str(FatError))
         Exit Function
     End If
     If FatCreated() = 1 Then
         LogText(SAMPLE_HEAD)            // a new file: the heading line first
         LogCRLF()
-        ConsoleLine("   New file")
+        ConsoleLine("New file")
     Else
-        ConsoleLine("   File open")
+        ConsoleLine("File open")
     End If
     LogStart = 1
 End Function

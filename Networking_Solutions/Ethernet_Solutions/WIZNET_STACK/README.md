@@ -12,13 +12,14 @@ Test 020 (the 18F47Q43 build) on a WIZnet W5200 module in place of the ENC28J60.
 | `webpages\PageHome.htm`, `webpages\PageConfig.htm`, `webpages\PageSolution.htm`, `webpages\PageValues.h` | The pages, as 020 with WIZnet titles ("GCBASIC WIZnet Web Server"; on `/c` the driver, ARP and IPv4 rows name the WIZnet chip); `PageSolution.htm` also shows the SPI clock |
 | `GCBVersionNumber.cnt` | Build number and time |
 | `README.md` | This description |
+| `WIZNET_TCPIP_Layers.html` | the TCP/IP layers and where this solution sits: the chip runs ARP to TCP and UDP, the PIC the application layers (open in a browser) |
 
 Shared code:
 
 | File | What it is |
 |---|---|
-| `..\libraries\WIZ_Driver.h` | The chip: SPI frames (W5200 and W5500), reset, version check, addresses, link, sockets, copying between `EthFrame` and the socket buffers |
-| `..\libraries\WIZ_Stack.h` | The stack for programs (in place of `ENC28J60_Stack.h`): switches, the TCP and UDP shims, start-up, `Stack_Tick`, `ENC_Service`, ping client, UDP echo |
+| `..\..\libraries\WIZ_Driver.h` | The chip: SPI frames (W5200 and W5500), reset, version check, addresses, link, sockets, copying between `EthFrame` and the socket buffers |
+| `..\..\libraries\WIZ_Stack.h` | The stack for programs (in place of `ENC28J60_Stack.h`): switches, the TCP and UDP shims, start-up, `Stack_Tick`, `NET_Service`, ping client, UDP echo |
 | `..\hardware\18F47Q43_WIZ\hardwareconfig.h` | The board: 18F47Q43 at 64 MHz, the module on SPI1, PPS, serial port, device name wiz5200-8 |
 | `..\hardware\18F47Q43_WIZ\HADiscovery.json` | Home Assistant discovery for device "WIZ5200-8" |
 | `..\Project_Support\board_tests\WIZ_BOARD.gcb` | Bring-up test, no stack: version, MAC written and read back, link |
@@ -44,7 +45,7 @@ Two web sockets: while one sends a page, the other already waits for the next br
 
 - `TCP_SendStream(length, close)`: `TCP_FillData` builds the reply in pieces of up to 536 bytes at `EthFrame(TCP_DATA)`; each piece is copied to the socket and sent once the last SEND has finished. The chip retransmits, so nothing is rebuilt. With close: DISCON after the last piece.
 - Received data: read into `EthFrame` from `TCP_DATA` (54, as in an ENC28J60 frame), the peer's address put at `IP_SRC`, then `TCP_HandleData` with `TCP_Conn`, `TCP_RxData`, `TCP_RxLength`. The web server gets the first 546 bytes of a request; the rest is dropped.
-- `TCP_Connect`, `TCP_ClientState`, `TCP_ClientBusy`, `TCP_ClientSend`, `TCP_ClientClose`, `TCP_ConnState`, `TCP_ConnBusy`, `TCP_ConnSend`: as `ENC28J60_TCP.h`. The chip's socket states are mapped to the TCP states the libraries test (closed and listening read as `TCP_LISTEN`). "Busy" ends when the chip has the whole stream, not when the peer has acknowledged it.
+- `TCP_Connect`, `TCP_ClientState`, `TCP_ClientBusy`, `TCP_ClientSend`, `TCP_ClientClose`, `TCP_ConnState`, `TCP_ConnBusy`, `TCP_ConnSend`: as `NET_TCP.h`. The chip's socket states are mapped to the TCP states the libraries test (closed and listening read as `TCP_LISTEN`). "Busy" ends when the chip has the whole stream, not when the peer has acknowledged it.
 
 **No socket may hang.** A socket that is never closed blocks new connections. So:
 
@@ -55,7 +56,7 @@ Two web sockets: while one sends a page, the other already waits for the next br
 
 ### The UDP shim
 
-The UDP libraries build their datagrams in `EthFrame` as before (`UDP_DATA` 42). `IP_BuildHeaderTo` / `IP_BuildHeaderBroadcast` record where a datagram goes, `ENC_Transmit` sends its data from the socket for its local port (the chip adds the IPv4 and UDP headers and the checksum), and waits for SEND_OK or TIMEOUT (no ARP answer). `IP_ResolveNextHop` and `ARP_Resolve` always "find" the host: the chip resolves MAC addresses itself. A received datagram (the chip's 8-byte header: address, port, length) is laid out as the libraries expect and passed to `UDP_HandleDatagram`. DHCP broadcasts from 0.0.0.0 and receives the broadcast answer, as WIZnet's own DHCP client does.
+The UDP libraries build their datagrams in `EthFrame` as before (`UDP_DATA` 42). `IP_BuildHeaderTo` / `IP_BuildHeaderBroadcast` record where a datagram goes, `NET_Transmit` sends its data from the socket for its local port (the chip adds the IPv4 and UDP headers and the checksum), and waits for SEND_OK or TIMEOUT (no ARP answer). `IP_ResolveNextHop` and `ARP_Resolve` always "find" the host: the chip resolves MAC addresses itself. A received datagram (the chip's 8-byte header: address, port, length) is laid out as the libraries expect and passed to `UDP_HandleDatagram`. DHCP broadcasts from 0.0.0.0 and receives the broadcast answer, as WIZnet's own DHCP client does.
 
 ## Configuration
 
@@ -122,7 +123,7 @@ Sizes: 27936 words / 2407 bytes RAM (43% / 29% of the 18F47Q43), serial console,
 
 ## Arduino Uno with the Ethernet shield (W5100): `WIZNET_MEGA328P_W5100-10.gcb`
 
-A separate, minimal program (as test 021): the WIZnet stack does not fit the ATmega328P (15,360 words below the bootloader, 2 KB RAM) beside the SD card library, and `WIZ_Driver.h` has no W5100. Its own driver `..\libraries\W5100_Driver.h` writes each reply byte straight into the socket's TX buffer, so there is no frame buffer.
+A separate, minimal program (as test 021): the WIZnet stack does not fit the ATmega328P (15,360 words below the bootloader, 2 KB RAM) beside the SD card library, and `WIZ_Driver.h` has no W5100. Its own driver `..\..\libraries\W5100_Driver.h` writes each reply byte straight into the socket's TX buffer, so there is no frame buffer.
 
 | | |
 |---|---|

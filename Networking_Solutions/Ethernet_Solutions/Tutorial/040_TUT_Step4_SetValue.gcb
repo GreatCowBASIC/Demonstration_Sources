@@ -24,14 +24,14 @@
 // ----- Hardware: chip, clock, board, Ethernet driver
 
     // MANDATED: where the libraries and the board file are. Without it every #include <...> below fails
-    #option IncludePath "..\libraries;..\hardware\18F67J60"
+    #option IncludePath "..\..\libraries;..\hardware\18F67J60"
 
     // MANDATED: the chip and its clock - all timing (millis, waits, Ethernet) depends on them. 25 MHz, straight from
     // the crystal. The program sets them, not the board file: #Chip and #Config inside #if are not conditional
     #Chip 18F67J60, 25
     #Config FOSC = HS
 
-    // MANDATED: the board - pins, LED, and the Ethernet driver (ENC_Init, ENC_Service)
+    // MANDATED: the board - pins, LED, and the Ethernet driver (ENC_Init, NET_Service)
     #include <hardwareconfig.h>
 
 // ----- Stack modules: 1 = in the program, 0 = not in the program at all
@@ -123,8 +123,8 @@
     Do Forever
         // MANDATED: call it all the time - it receives each frame and answers it (ARP, HTTP web requests). When it is
         // not called, no client (typically a web browser) gets a response
-        // ENC_Service is the routine that services everything
-        ENC_Service
+        // NET_Service is the routine that services everything
+        NET_Service
 
         // MANDATED: Stack_Tick (a stack function) once a second - ARP cache ageing, TCP time-outs and resends, link up
         // and down. Without it a lost TCP segment is never sent again and a dead connection blocks new ones
@@ -135,7 +135,7 @@
         End If
     Loop
 
-// ----- Web site: the seven routines ENC28J60_HTTP.h calls
+// ----- Web site: the seven routines NET_HTTP.h calls
 //
 // All seven, with exactly these names and parameters. They replace the library's defaults, which answer every address
 // with a built-in OK page (step 1). Define all seven or none: with only some, the others stay the defaults

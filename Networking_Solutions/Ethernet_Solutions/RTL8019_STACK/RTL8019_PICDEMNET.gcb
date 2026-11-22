@@ -40,7 +40,7 @@
 
 // ----- Hardware: chip, clock, pins, LCD, RTL8019AS bus
 
-    #option IncludePath "..\libraries;..\hardware\16f877"
+    #option IncludePath "..\..\libraries;..\hardware\16f877"
     #include <hardwareconfig.h>
 
 // ----- Configuration

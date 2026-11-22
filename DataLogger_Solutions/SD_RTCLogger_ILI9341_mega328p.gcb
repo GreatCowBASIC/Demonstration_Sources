@@ -306,13 +306,13 @@
     ScreenStart
     // the time can be sent for SET_WAIT seconds (T yyyy-mm-dd hh:mm:ss); a stopped clock not set then opens the
     // clock screen
-    ConsoleText("   Time ") : ConsoleLine(LogLine)
+    ConsoleText("Time ") : ConsoleLine(LogLine)
     If ClockOK = 1 Then
         ScreenStatus("Send T yyyy-mm-dd hh:mm:ss", SCR_TEXT)
     Else
         ScreenStatus("Clock stopped: send T yyyy-mm-dd hh:mm:ss", SCR_BAD)
     End If
-    ConsoleLine("   Send T")
+    ConsoleLine("Send T")
     If ClockSet(SET_WAIT) = 0 Then
         If ClockOK = 0 Then ClockScrOpen
     End If
@@ -351,7 +351,7 @@
             ClockRead
             TickStart
             ScreenStart
-            ConsoleText("   Time ") : ConsoleLine(LogLine)
+            ConsoleText("Time ") : ConsoleLine(LogLine)
         End If
 
         If RTCSec % LOG_EVERY <> 0 Then Goto NextSecond
@@ -377,10 +377,10 @@
                 LinesWritten++
                 ScreenStatus("RTCLOG.CSV: written", SCR_GOOD)
             Else
-                ConsoleText("   No card ")
+                ConsoleText("No card ")
                 LogLost = 1                 // a "Restarted" line before the next line written
                 LinesLost++
-                ScreenStatus("   No card ", SCR_BAD)
+                ScreenStatus("No card ", SCR_BAD)
             End If
         End If
         ConsoleCRLF()
@@ -426,10 +426,10 @@ Sub ScreenTouch
                 If MenuButton = 1 Then
                     If LogRun = 1 Then
                         LogRun = 0
-                        ConsoleLine("   Not logging")
+                        ConsoleLine("Not logging")
                     Else
                         LogRun = 1
-                        ConsoleLine("   Logging")
+                        ConsoleLine("Logging")
                     End If
                 End If
                 If MenuButton = 2 Then
@@ -467,7 +467,7 @@ Sub ScreenDraw
     ScreenFrame
     ScreenClock
     ScreenSample
-    If LogRun = 0 Then ScreenStatus("   Not logging", SCR_BAD)
+    If LogRun = 0 Then ScreenStatus("Not logging", SCR_BAD)
 End Sub
 
 '''The menu: a title and four buttons across the screen, y 30 .. 77, 84 .. 131, 138 .. 185 and 192 .. 239
@@ -809,7 +809,7 @@ Sub DriftHour
         End If
         DsBuf(1) = DecToBcd(DriftPpm)       // bit 7 (CH) clear: the clock runs on
         DsWrite(0, 1)
-        ConsoleLine("   Drift: 1 s")
+        ConsoleLine("Drift: 1 s")
     End If
     DriftSave
 End Sub
@@ -865,9 +865,9 @@ Sub ScreenSample
     GLCDfntDefaultsize = 2
     ScrValue = Str(Sample) + SAMPLE_UNIT        // spaces clear what a longer value left
     GLCDPrint(136, 150, ScrValue, SCR_CLOCK)
-    ScrValue = Str(LinesWritten) + "    "
+    ScrValue = Str(LinesWritten) + " "
     GLCDPrint(136, 174, ScrValue, SCR_GOOD)
-    ScrValue = Str(LinesLost) + "    "
+    ScrValue = Str(LinesLost) + " "
     GLCDPrint(136, 198, ScrValue, SCR_BAD)
 End Sub
 
@@ -1214,7 +1214,7 @@ Function ClockSet(In SetSecs) As Byte
 
     // 14 digits: yyyy mm dd hh mm ss, 2000 .. 2099
     If SetCount <> 14 Or SetDigits(1) <> 2 Or SetDigits(2) <> 0 Then
-        ConsoleLine("   Bad time")
+        ConsoleLine("Bad time")
         Exit Function
     End If
     EdVal(1) = SetDigits(3) * 10 + SetDigits(4)
@@ -1238,7 +1238,7 @@ Function ClockStore As Byte
         ReadTable ClockFieldMin, StYear, StDow
         ReadTable ClockFieldMax, StYear, StDays
         If EdVal(StYear) < StDow Or EdVal(StYear) > StDays Then
-            ConsoleLine("   Bad time")
+            ConsoleLine("Bad time")
             Exit Function
         End If
     Next
@@ -1266,7 +1266,7 @@ Function ClockStore As Byte
     ClockRead
     ScreenStart
     ScreenStatus("Clock set", SCR_GOOD)
-    ConsoleText("   Set ") : ConsoleLine(LogLine)
+    ConsoleText("Set ") : ConsoleLine(LogLine)
     ClockStore = 1
 End Function
 
@@ -1301,23 +1301,23 @@ Function LogStart As Byte
     ConsoleCRLF()
     If FatInit() <> FAT_OK Then
         If FatError = FAT_ERR_NO_DRIVE Then
-            ConsoleText("   No card ") : ConsoleText(Str(SDCError)) : ConsoleText(" ")
+            ConsoleText("No card ") : ConsoleText(Str(SDCError)) : ConsoleText(" ")
             ConsoleLine(Str(SDCR1))    // SDCError, and the card's last answer (255: none)
         Else
-            ConsoleText("   No FAT ") : ConsoleLine(Str(FatError))
+            ConsoleText("No FAT ") : ConsoleLine(Str(FatError))
         End If
         Exit Function
     End If
     If FatOpen("RTCLOG.CSV") <> FAT_OK Then
-        ConsoleText("   Not opened ") : ConsoleLine(Str(FatError))
+        ConsoleText("Not opened ") : ConsoleLine(Str(FatError))
         Exit Function
     End If
     If FatCreated() = 1 Then
         LogText(SAMPLE_HEAD)            // a new file: the heading line first
         LogCRLF()
-        ConsoleLine("   New file")
+        ConsoleLine("New file")
     Else
-        ConsoleLine("   File open")
+        ConsoleLine("File open")
     End If
     LogStart = 1
 End Function

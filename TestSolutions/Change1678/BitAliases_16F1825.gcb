@@ -1,0 +1,28 @@
+'Change1678: the ASM file lists where each BIT variable lives, under ;Bit aliases to system variables
+'Expected in BitAliases_16F1825.asm:
+';  FLAGA = SYSBITVAR0.0, FLAGB = SYSBITVAR0.1 and LOCALFLAG = SYSBITVAR0.n
+';  UNUSEDFLAG is not listed, because no code reads, tests, sets or clears it
+
+#chip 16F1825, 32
+#option explicit
+
+Dim FlagA As Bit
+Dim FlagB As Bit
+Dim UnusedFlag As Bit
+Dim Counter As Byte
+
+Dir PORTC.0 Out
+
+Do
+  FlagA = !FlagA
+  If FlagA = 1 Then FlagB = 0
+  If FlagB = 0 Then Counter++
+  PORTC.0 = FlagA
+  CheckLocal
+Loop
+
+Sub CheckLocal
+  Dim LocalFlag As Bit
+  LocalFlag = 1
+  If LocalFlag Then Counter = 0
+End Sub

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCP/IP Layers - PICDEM.net</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f6f8; --panel: #ffffff; --ink: #1a2330; --muted: #566274; --line: #d3d9e1;
+  --lib: #0b6e63; --lib-bg: #e2f2ef;
+  --drv: #8f5400; --drv-bg: #faeed6;
+  --chip: #2150b5; --chip-bg: #e3eafa;
+  --hw: #4b5563; --hw-bg: #e8ebef;
+  --none: #8a94a3;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151c; --panel: #18202a; --ink: #e5e9ef; --muted: #98a3b3; --line: #2c3745;
+    --lib: #62d3c3; --lib-bg: #11363a;
+    --drv: #f2bb6b; --drv-bg: #382a10;
+    --chip: #93b2ff; --chip-bg: #1a2746;
+    --hw: #b0b9c6; --hw-bg: #252d39;
+    --none: #77828f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151c; --panel: #18202a; --ink: #e5e9ef; --muted: #98a3b3; --line: #2c3745;
+  --lib: #62d3c3; --lib-bg: #11363a;
+  --drv: #f2bb6b; --drv-bg: #382a10;
+  --chip: #93b2ff; --chip-bg: #1a2746;
+  --hw: #b0b9c6; --hw-bg: #252d39;
+  --none: #77828f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 6px; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 1.05rem; margin: 0 0 4px; font-weight: 600; }
+p { margin: 0; }
+.sub { color: var(--muted); max-width: 70ch; }
+code { font-family: var(--mono); font-size: 0.86em; overflow-wrap: anywhere; }
+.lede { margin-top: 10px; max-width: 72ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: 0.85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; display: inline-block; }
+.sw.lib { background: var(--lib-bg); border-color: var(--lib); }
+.sw.drv { background: var(--drv-bg); border-color: var(--drv); }
+.sw.chip { background: var(--chip-bg); border-color: var(--chip); }
+.sw.hw { background: var(--hw-bg); border-color: var(--hw); }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 860px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child > td { border-bottom: 0; }
+thead th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; background: var(--panel); }
+thead th small { display: block; text-transform: none; letter-spacing: 0; font-size: 0.8rem; font-weight: 400; margin-top: 2px; }
+td.osi { white-space: nowrap; width: 128px; }
+td.osi b { font-family: var(--mono); font-weight: 500; color: var(--muted); margin-right: 8px; }
+td.model { width: 108px; font-weight: 600; font-size: 0.86rem; background: var(--bg); border-right: 1px solid var(--line); }
+td.model span { display: block; font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+td.cell { width: 33%; border-left: 4px solid var(--none); }
+td.lib { background: var(--lib-bg); border-left-color: var(--lib); }
+td.drv { background: var(--drv-bg); border-left-color: var(--drv); }
+td.chip { background: var(--chip-bg); border-left-color: var(--chip); }
+td.hw { background: var(--hw-bg); border-left-color: var(--hw); }
+td.none { color: var(--muted); }
+.tag { display: block; font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase; font-weight: 600; margin-bottom: 3px; }
+td.lib .tag { color: var(--lib); } td.drv .tag { color: var(--drv); } td.chip .tag { color: var(--chip); } td.hw .tag { color: var(--hw); }
+td.link { width: 15%; text-align: center; font-family: var(--mono); font-size: 0.78rem; color: var(--drv); vertical-align: middle; }
+td.link .arrow { display: block; font-size: 1.15rem; line-height: 1; margin-bottom: 3px; }
+.small { font-size: 0.85rem; color: var(--muted); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; min-width: 0; }
+.card h2 { margin-bottom: 8px; }
+ol { margin: 8px 0 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 7px; }
+ol li::marker { color: var(--muted); font-family: var(--mono); font-size: 0.85em; }
+ul.plain { margin: 8px 0 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
+.cmp td, .cmp th { padding: 9px 12px; }
+.cmp { min-width: 960px; }
+.cmp td.layer { font-weight: 500; width: 25%; }
+.chiptag { display: inline-block; font-size: 0.78rem; font-weight: 500; padding: 1px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.chiptag.pic { color: var(--lib); border-color: var(--lib); background: var(--lib-bg); }
+.chiptag.chip { color: var(--hw); border-color: var(--hw); background: var(--hw-bg); }
+.chiptag.esp { color: var(--chip); border-color: var(--chip); background: var(--chip-bg); }
+.cmp td small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+footer { color: var(--muted); font-size: 0.82rem; }
+@media (max-width: 520px) { h1 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Where the PICDEM.net solution sits in the network stack</h1>
+    <p class="sub"><code>RTL8019_PICDEMNET.gcb</code>: the original Microchip PICDEM.net, a PIC16F877 with an RTL8019AS (NE2000) Ethernet controller on an 8-bit bus.</p>
+    <p class="lede">A cut-down stack written to fit the PIC16F877 on this board, which has 8K words of program memory and 368 bytes of RAM. It uses none of the <code>NET_</code> libraries. The program itself does ARP, IPv4, ping, a minimal TCP and the web page. The RTL8019AS supplies the MAC and the PHY, as the ENC28J60 does.</p>
+    <div class="legend" aria-label="Colour key">
+      <span><i class="sw lib"></i>Code in the program on the PIC</span>
+      <span><i class="sw drv"></i>Driver on the PIC: moves frames to and from the controller</span>
+      <span><i class="sw chip"></i>Done by the RTL8019AS</span>
+      <span><i class="sw hw"></i>Hardware: pins and wires</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>OSI layer</th><th>TCP/IP model</th><th>PIC16F877<small>GCBASIC, 19.6608 MHz</small></th><th style="text-align:center">Link between</th><th>RTL8019AS<small>NE2000-compatible controller</small></th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="osi"><b>7</b>Application</td>
+            <td class="model" rowspan="3">Application<span>layers 7 to 5</span></td>
+            <td class="cell lib"><span class="tag">Program</span>One web page (the potentiometers, the switch, two LEDs) at <code>/</code>; <code>/v</code> returns the values as JSON; <code>/t0</code> and <code>/t1</code> toggle an LED. The LCD shows the address and the values</td>
+            <td class="link"></td>
+            <td class="cell none">Nothing</td>
+          </tr>
+          <tr>
+            <td class="osi"><b>6</b>Presentation</td>
+            <td class="cell lib"><span class="tag">Program</span>HTML page and JSON built by the program (<code>PageHome.htm</code>)</td>
+            <td class="link"></td>
+            <td class="cell none">Nothing</td>
+          </tr>
+          <tr>
+            <td class="osi"><b>5</b>Session</td>
+            <td class="cell none">None. TCP keeps no connection state, so a browser can open any number of connections</td>
+            <td class="link"></td>
+            <td class="cell none">Nothing</td>
+          </tr>
+          <tr>
+            <td class="osi"><b>4</b>Transport</td>
+            <td class="model">Transport<span>layer 4</span></td>
+            <td class="cell lib"><span class="tag">Program</span>TCP on port 80 without connection state: each segment is answered from its own sequence numbers. The page goes out in 536-byte segments without waiting for acknowledgements and without retransmission. A lost segment means the browser asks again</td>
+            <td class="link"></td>
+            <td class="cell none">Nothing</td>
+          </tr>
+          <tr>
+            <td class="osi"><b>3</b>Network</td>
+            <td class="model">Internet<span>layer 3</span></td>
+            <td class="cell lib"><span class="tag">Program</span>IPv4 at a fixed address (192.168.0.125, no DHCP). ICMP echo reply, so the board answers ping</td>
+            <td class="link"></td>
+            <td class="cell none">Nothing</td>
+          </tr>
+          <tr>
+            <td class="osi"><b>2</b>Data link</td>
+            <td class="model" rowspan="2">Link<span>layers 2 and 1</span></td>
+            <td class="cell lib"><span class="tag">Program</span>ARP reply. No ARP cache: every reply goes to the MAC address the frame came from. Only the first 58 bytes of each frame are read into RAM</td>
+            <td class="link"><span class="arrow">&#8644;</span>frames</td>
+            <td class="cell chip"><span class="tag">RTL8019AS</span>MAC and a 16 KB buffer: frames stay in it. A transmit area and a receive ring</td>
+          </tr>
+          <tr>
+            <td class="osi"><b>1</b>Physical</td>
+            <td class="cell hw"><span class="tag">Driver and pins</span><code>RTL8019_Driver.h</code>: start-up, remote DMA, receive ring, send. Data on PORTD, address RB0 to RB4, IOR RE0, IOW RE1, reset RE2</td>
+            <td class="link"><span class="arrow">&#8644;</span>8-bit bus<br>remote DMA</td>
+            <td class="cell hw"><span class="tag">RTL8019AS</span>PHY: 10BASE-T</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small" style="margin-top:8px">Replies are written straight into the controller's transmit buffer by remote DMA, so the PIC needs no frame buffer. The checksums are worked out in two passes over the same bytes: once to add them up, once to write the frame.</p>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>A web request, step by step</h2>
+      <p class="small">What happens when a browser asks for <code>/</code>.</p>
+      <ol>
+        <li>The frame arrives in the RTL8019AS's receive ring. The PIC reads the receive header and the first 58 bytes into <code>RxHdr</code>.</li>
+        <li>The program looks at the Ethernet type, the IP protocol and the TCP flags, and decides: ARP, ping or TCP.</li>
+        <li>A SYN gets a SYN-ACK, written straight into the transmit buffer.</li>
+        <li>A request gets the whole response, in 536-byte segments, ending with a FIN. The program does not wait for acknowledgements.</li>
+        <li>If the browser misses a segment it asks again. There is nothing to resend from.</li>
+      </ol>
+    </section>
+    <section class="card">
+      <h2>What this solution leaves out</h2>
+      <p class="small">Compared with the ENC28J60 and WIZnet programs. These are limits of the PIC16F877 on this board (8K words of program memory, 368 bytes of RAM), not of the RTL8019AS or the board.</p>
+      <ul class="plain">
+        <li>DHCP, SNTP, DNS, syslog and MQTT: the address is fixed and the board shows no time.</li>
+        <li>The <code>NET_</code> libraries and <code>Stack_Init</code>, <code>Stack_Tick</code> and <code>NET_Service</code>: the program has its own main loop.</li>
+        <li>An ARP cache, TCP retransmission, and a serial console.</li>
+        <li>A larger PIC in place of the PIC16F877 would allow more. The RTL8019AS is an ordinary Ethernet controller, like the ENC28J60. The stack above it would need an RTL8019 driver that gives the libraries the same calls as <code>ENC28J60_Driver.h</code>.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section>
+    <h2>Where the line falls on each board</h2>
+    <p class="small" style="margin-bottom:10px">The ENC28J60, built-in Ethernet, WIZnet and ESP boards share the same application libraries. What changes is how much of the stack below them the PIC has to run. The PICDEM.net program has no libraries: it is its own code, written to fit the PIC16F877 on that board, which is much smaller than the PICs on the other boards.</p>
+    <div class="scroll">
+      <table class="cmp">
+        <thead>
+          <tr><th>Layer</th><th>ENC28J60<small>Ethernet controller on SPI</small></th><th>PIC18F67J60 / 97J60<small>Ethernet module built into the PIC (PIC-WEB, PICDEM.net 2 port J1)</small></th><th>RTL8019AS<small>Ethernet controller on an 8-bit bus (PICDEM.net)</small></th><th>WIZnet W5200 / W5500<small>Ethernet chip on SPI</small></th><th>ESP8266<small>Wi-Fi module on a UART</small></th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="layer">HTTP, MQTT, SNTP, DNS, syslog</td><td><span class="chiptag pic">PIC library</span></td><td><span class="chiptag pic">PIC library</span></td><td><span class="chiptag pic">Program code</span><small>HTTP only: one page</small></td><td><span class="chiptag pic">PIC library</span></td><td><span class="chiptag pic">PIC library</span></td></tr>
+          <tr><td class="layer">DHCP client</td><td><span class="chiptag pic">PIC library</span><small><code>NET_DHCP.h</code></small></td><td><span class="chiptag pic">PIC library</span><small><code>NET_DHCP.h</code></small></td><td>None<small>fixed address</small></td><td><span class="chiptag pic">PIC library</span><small><code>NET_DHCP.h</code></small></td><td><span class="chiptag esp">ESP firmware</span></td></tr>
+          <tr><td class="layer">TCP and UDP</td><td><span class="chiptag pic">PIC library</span><small><code>NET_TCP.h</code>, <code>NET_UDP.h</code></small></td><td><span class="chiptag pic">PIC library</span><small><code>NET_TCP.h</code>, <code>NET_UDP.h</code></small></td><td><span class="chiptag pic">Program code</span><small>TCP without connection state, no UDP</small></td><td><span class="chiptag chip">WIZnet sockets</span><small><code>WIZ_Stack.h</code> maps the calls</small></td><td><span class="chiptag esp">ESP firmware</span><small><code>ESP_Stack.h</code> maps the calls</small></td></tr>
+          <tr><td class="layer">IPv4 and ICMP</td><td><span class="chiptag pic">PIC library</span><small><code>NET_IPv4.h</code>, <code>NET_ICMP.h</code></small></td><td><span class="chiptag pic">PIC library</span><small><code>NET_IPv4.h</code>, <code>NET_ICMP.h</code></small></td><td><span class="chiptag pic">Program code</span><small>IPv4 and a ping reply</small></td><td><span class="chiptag chip">WIZnet</span></td><td><span class="chiptag esp">ESP firmware</span></td></tr>
+          <tr><td class="layer">ARP</td><td><span class="chiptag pic">PIC library</span><small><code>NET_ARP.h</code></small></td><td><span class="chiptag pic">PIC library</span><small><code>NET_ARP.h</code></small></td><td><span class="chiptag pic">Program code</span><small>reply only, no cache</small></td><td><span class="chiptag chip">WIZnet</span></td><td><span class="chiptag esp">ESP firmware</span></td></tr>
+          <tr><td class="layer">MAC and physical layer</td><td><span class="chiptag chip">ENC28J60</span><small>10BASE-T</small></td><td><span class="chiptag chip">PIC Ethernet module</span><small>10BASE-T, inside the PIC</small></td><td><span class="chiptag chip">RTL8019AS</span><small>10BASE-T</small></td><td><span class="chiptag chip">WIZnet</span><small>10/100 Ethernet</small></td><td><span class="chiptag esp">ESP firmware</span><small>802.11 radio</small></td></tr>
+          <tr><td class="layer">Link to the controller</td><td>SPI, <code>ENC28J60_Driver.h</code></td><td>No bus: the module's registers are in the PIC's own address range, <code>ENC28J60_J60Driver.h</code></td><td>8-bit bus, <code>RTL8019_Driver.h</code></td><td>SPI, <code>WIZ_Driver.h</code></td><td>UART2 and AT commands, <code>ESP_Driver.h</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Built from <code>RTL8019_PICDEMNET.gcb</code>, <code>RTL8019_Driver.h</code> and the folder README, 22/11/2026.</footer>
+
+</div>
+</body>
+</html>

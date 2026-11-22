@@ -1,0 +1,21 @@
+'Change1678: on a chip with no I2C1BAUD register, the 'nearest achievable I2C1 speed' Information message
+'is shown only when the speed differs from HI2C_BAUD_RATE. 100 kHz is exact at 64 MHz (no message), 400 kHz is not (message)
+
+#chip 18F27Q43, 64
+#option explicit
+
+#define HI2C_BAUD_RATE 400
+#define HI2C_DATA  PORTC.4
+#define HI2C_CLOCK PORTC.3
+
+Dir HI2C_DATA In
+Dir HI2C_CLOCK In
+
+HI2CMode Master
+
+Do
+  HI2CStart
+  HI2CSend 0xA0
+  HI2CStop
+  Wait 100 ms
+Loop

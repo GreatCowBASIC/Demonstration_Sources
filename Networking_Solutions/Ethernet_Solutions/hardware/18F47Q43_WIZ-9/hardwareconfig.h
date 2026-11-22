@@ -12,12 +12,12 @@
 //   WIZ_CHIP               optional: 5200 or 5500 compiles that chip only; left out, the chip is found at start-up
 //
 // Board: PIC18F47Q43 (40-pin), 64 MHz internal oscillator; module CS RA5, RESET RB4;
-//        SPI1 SCK RB1, SDI RB0 (from the module's MISO), SDO RB3 (to the module's MOSI); W5200 PWDN to GND;
+//        SPI1 SCK RB1, SDI RB0 (from the module's MISO), SDO RB3 (to the module's MOSI); the W5500 module has no PWDN (that pin is NC);
 //        UART1 TX RC6 (and RC5), RX RC7
 //
 //@author    Evan R. Venn
 //@licence   GPL
-//@date      03/11/2026
+//@date      21/11/2026
 //
 // Changes:
 //   03/11/2026  First version, from hardware\18F47Q43\hardwareconfig.h; SPI MasterSlow (1 MHz): at Master (4 MHz)
@@ -30,6 +30,7 @@
 //   03/11/2026  Device name wiz5500-9 (was enc28j60-8): MQTT client ID and topics, DHCP host name
 //   04/11/2026  USART_BAUD_RATE only when the program uses the serial port: the check moved to the stack
 //   04/11/2026  WIZ_CHIP optional (WIZ_Driver.h finds the chip when it is left out); the report shows the build's choice
+//   21/11/2026  Comments: ground 0V0, supply 3V3; the W5500 module has no PWDN pin (was "W5200 PWDN")
 //--------------------------------------------------------------------------------------------------------------------------------
 
 // ----- Chip
@@ -50,7 +51,7 @@
 
 // ----- Supply voltage
 
-    // The WIZnet modules are 3.3 V devices
+    // The WIZnet modules are 3V3 devices
     #define SYSTEM_VDD_MV 3300
 
 // ----- The module

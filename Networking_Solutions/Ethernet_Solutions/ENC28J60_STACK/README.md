@@ -30,8 +30,9 @@ The dashboard and /s show the time (UTC) when STACK_SNTP is 1; /s also the time 
 | `webpages\PageSolution.htm` | Solution page `/s`: firmware name, build time and number, and the time (converted to PageSolution.GCB) |
 | `GCBVersionNumber.cnt` | Build counter: the compiler adds one per build and makes GCBVersionNumber.GCB (GCBBuildStr, GCBBuildTimeStr) for the configuration page |
 | `README.md` | This description |
+| `ENC28J60_TCPIP_Layers.html` | the TCP/IP layers and where this solution sits: the PIC runs the stack from ARP up, the controller supplies the MAC and PHY (open in a browser) |
 
-Shared code: `..\libraries\ENC28J60_Stack.h` (includes the modules by switch) and `..\hardware\16f18877\hardwareconfig.h` (the test rig).
+Shared code: `..\..\libraries\ENC28J60_Stack.h` (includes the modules by switch) and `..\hardware\16f18877\hardwareconfig.h` (the test rig).
 
 ## Configuration
 
@@ -139,4 +140,4 @@ Automated: `powershell -ExecutionPolicy Bypass -File ..\Project_Support\tools\Te
 - 01/11/2026: the start-up syslog message names the firmware (SOURCEFILE, build number GCBBuildStr), the address (Net_IP, from DHCP or fixed), the web port (TCP_LISTEN_PORT) and the MQTT broker (MQTT_BROKER1-4); it was "Test 020 start". On the 18F since build 176 ("020_FULLSTACK_Solution18F build 176, 192.168.0.120, web 80, MQTT 192.168.0.126") and on the PIC-WEB.
 - 01/11/2026: time updated every 15 minutes (`SNTP_INTERVAL_S` 900, was 600): `millis()` drifts about 0.03% (0.17 s per 600 s from the syslog timestamps), so about 0.26 s before each update. The reload is 900 in all three builds' assembly, the retry 60. On the 18F since build 176: "Time set" every 15 minutes (07:20, 07:35, ... 08:50), drifting about 0.3 s each time. The 16F (.117) still runs the earlier build.
 - 01/11/2026: syslog "Time set" as hh:mm:ss (was 19:0:38); the 16F program's comments now match its switches (headless; ICMP and syslog off; UDP and SNTP on). On the 18F and PIC-WEB ("Time set 06:37:10"); the 16F has syslog off.
-- 31/10/2026: after the ENC28J60 swap MQTT dropped every minute ("malformed packet"): the TCP library cut the 1804-byte discovery message after two segments. Fixed in ENC28J60_TCP.h; the MQTT values message now carries the first five values (the 100-byte MQTT buffer). Home Assistant: connected 14:59:23 and stayed connected.
+- 31/10/2026: after the ENC28J60 swap MQTT dropped every minute ("malformed packet"): the TCP library cut the 1804-byte discovery message after two segments. Fixed in NET_TCP.h; the MQTT values message now carries the first five values (the 100-byte MQTT buffer). Home Assistant: connected 14:59:23 and stayed connected.

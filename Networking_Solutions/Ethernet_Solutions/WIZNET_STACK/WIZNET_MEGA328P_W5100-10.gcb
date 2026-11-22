@@ -23,7 +23,7 @@
 //
 //@author    Evan R. Venn
 //@licence   GPL
-//@date      09/11/2026
+//@date      20/11/2026
 //
 // Changes:
 //   09/11/2026  First version
@@ -36,13 +36,16 @@
 //               as the stack programs': WIZ_Service (macro: ServeSocket 0, 1, SntpPoll) and OneSecond
 //   09/11/2026  SdStart starts the card with FatInit() (sd_fat.h 1.2: SDCInit, then FatMount). For room: the console
 //               start line "W5100 ok" without the address; the 404 reply without a Content-Type line
+//   20/11/2026  OneSecond checks the W5100 (W51_CheckAlive); found reset two checks in a row, it is set up again
+//               (W51_Init, the UDP socket; ServeSocket reopens the web sockets), counted in W51Resets, reported on
+//               the console and to syslog. The shield had lost its addresses on 10/11/2026 and answered nothing
 //--------------------------------------------------------------------------------------------------------------------------------
 
     #option explicit
 
 // ----- Hardware: chip, pins, SPI speeds
 
-    #option IncludePath "..\libraries;..\hardware\UNO_W5100;C:\GCstudio\gcbasic\AdditionalLibraries"
+    #option IncludePath "..\..\libraries;..\hardware\UNO_W5100;C:\GCstudio\gcbasic\AdditionalLibraries"
     #define USART_BAUD_RATE 9600
     #include <hardwareconfig.h>
 
@@ -144,6 +147,13 @@
     //             gets DISCON, 5 s later CLOSE, and ServeSocket opens it again.
     Dim WebIdle(2) As Byte
 
+    // --- W5100 reset check (OneSecond)
+    // W51Lost    checks in a row that found the W5100's MAC or IP address gone (a chip reset on its own). Two are
+    //            needed before it is set up again, so one misread register does not reset a working chip.
+    // W51Resets  times the W5100 was found reset and set up again since the start (console and syslog).
+    Dim W51Lost As Byte
+    Dim W51Resets As Word
+
     // --- The one-second tick (main loop)
     // TickStart  millis() at the start of the current second. Advanced by exactly 1000 each time, not set to
     //            millis(), so the seconds do not drift by the time the loop takes.
@@ -203,6 +213,8 @@
     SntpCountdown = 2
     WebIdle(0) = 0
     WebIdle(1) = 0
+    W51Lost = 0
+    W51Resets = 0
 
     // 4. The build: time and number, read once (the functions return constants made at compile time).
     BuildTime = GCBBuildTimeStr()
@@ -246,7 +258,7 @@
 // ----- Main loop
 //
 // The same shape as the ENC28J60 stack programs' main loop:
-//     ENC_Service             as often as possible: everything that has arrived from the network
+//     NET_Service             as often as possible: everything that has arrived from the network
 //     Stack_Tick              once a second: timers, watchdogs, renewals
 // Here:
 //     WIZ_Service             (a macro, below) as often as possible:
@@ -276,11 +288,11 @@
         End If
     Loop
 
-// ----- Serve what has arrived (the ENC_Service of this program)
+// ----- Serve what has arrived (the NET_Service of this program)
 
 Macro WIZ_Service
     // WIZ_Service: everything that may have arrived from the network, looked at once per pass of the main loop.
-    // It is this program's ENC_Service (the ENC28J60 boards' "serve what has arrived"); OneSecond is its Stack_Tick.
+    // It is this program's NET_Service (the ENC28J60 boards' "serve what has arrived"); OneSecond is its Stack_Tick.
     //
     // Why a Macro and not a Sub
     //   The compiler copies a macro's lines to the place its name is used, as if they were typed there: the main loop
@@ -313,7 +325,9 @@ End Macro
 // ----- Once a second: web socket watchdog, SNTP schedule
 
 Sub OneSecond
-    // Called by the main loop once a second. Three jobs, none of which waits:
+    // Called by the main loop once a second. Four jobs, none of which waits:
+    //  0. The W5100 still holds its addresses (W51_CheckAlive). A chip reset on its own clears them while the Uno runs
+    //     on, and the board then answers nothing, not even ping. Found twice in a row, the chip is set up again.
     //  1. Watchdog for the two web sockets. A socket that is listening (waiting for a browser) or closed (about to be
     //     opened again) is fine: its count goes back to 0. Any other state - connected, closing, waiting for the
     //     browser's last ACK - should pass in well under a second; a browser that disappeared can leave the socket
@@ -325,6 +339,17 @@ Sub OneSecond
     //     SNTP_RETRY_S. Otherwise SntpCountdown counts down to the next request (SntpPoll sets it to SNTP_INTERVAL_S
     //     after each good answer).
     Dim OsSock, OsState As Byte
+
+    // --- 0. The W5100's set-up: its MAC and IP addresses (W51_CheckAlive), cleared to 0 by a chip reset
+    If W51_CheckAlive = 1 Then
+        W51Lost = 0
+    Else
+        W51Lost++
+    End If
+    If W51Lost >= 2 Then
+        W51Lost = 0
+        W51SetUpAgain
+    End If
 
     // --- 1. Watchdog for the two web sockets (0 and 1), one after the other
     For OsSock = 0 To 1
@@ -370,6 +395,25 @@ Sub OneSecond
         // Time for the next request: SntpRequest sends it and starts SntpWaiting
         If SntpCountdown = 0 Then SntpRequest
     End If
+End Sub
+
+Sub W51SetUpAgain
+    // The W5100 reset on its own (OneSecond found its addresses gone twice in a row). Every socket it had is gone:
+    //  1. W51_Init: reset, buffers, the addresses again.
+    //  2. The web sockets' watchdog counts from 0: the sockets are CLOSED, and ServeSocket opens each and listens again.
+    //  3. The UDP socket for SNTP and syslog is opened again on its port (OneSecond would do it too, a second later).
+    //  4. Console and syslog: "W5100 reset found - set up again (n)" / "W5100 reset found and set up again, n so far".
+    W51Resets++
+    W51Ok = W51_Init()
+    WebIdle(0) = 0
+    WebIdle(1) = 0
+    W51_Open SOCK_UDP, W51_MODE_UDP, SNTP_LOCAL_PORT
+    HSerPrint "W5100 reset found - set up again (" : HSerPrint W51Resets : HSerPrint ")" : HSerPrintCRLF
+    SyslogBegin
+    TxText "W5100 reset found and set up again, "
+    TxLong W51Resets
+    TxText " so far"
+    W51_TxFlush
 End Sub
 
 // ----- SD card
@@ -989,7 +1033,7 @@ Sub SntpPoll
 End Sub
 
 Sub SntpNow
-    // UTC now into TimeYear, TimeMonth, TimeDay, TimeHour, TimeMinute, TimeSecond (as ENC28J60_SNTP.h SNTP_Now).
+    // UTC now into TimeYear, TimeMonth, TimeDay, TimeHour, TimeMinute, TimeSecond (as NET_SNTP.h SNTP_Now).
     // Seconds now = the server's seconds + the seconds since the answer (millis). Less SNTP_UNIX_OFFSET (the seconds
     // from 1900 to 1970) gives Unix time. Days = Unix time / 86400; the rest of the day gives the hours, minutes
     // and seconds; the days are counted off year by year from 1970, then month by month. Each Long step is a

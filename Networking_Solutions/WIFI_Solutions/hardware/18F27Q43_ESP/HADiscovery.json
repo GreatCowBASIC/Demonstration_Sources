@@ -1,0 +1,16 @@
+{
+"dev": {"ids": "PICandESPWebserver-11", "name": "PICandESPWebserver-11", "mf": "GCBASIC", "mdl": "PIC18F27Q43 + ESP8266 ESP-AT"},
+"o": {"name": "GCBASIC ENC28J60 stack"},
+"stat_t": "PICandESPWebserver-11/values",
+"avty_t": "PICandESPWebserver-11/status",
+"cmps": {
+"an2": {"p": "sensor", "name": "AN0", "stat_cla": "measurement", "val_tpl": "{{ value_json.a }}", "uniq_id": "PICandESPWebserver-11_an0"},
+"an3": {"p": "sensor", "name": "AN1", "stat_cla": "measurement", "val_tpl": "{{ value_json.b }}", "uniq_id": "PICandESPWebserver-11_an1"},
+"ra2": {"p": "switch", "name": "RA2", "cmd_t": "PICandESPWebserver-11/led/2", "val_tpl": "{{ 'ON' if value_json.d|int|bitwise_and(4) else 'OFF' }}", "uniq_id": "PICandESPWebserver-11_ra2"},
+"ra3": {"p": "switch", "name": "RA3", "cmd_t": "PICandESPWebserver-11/led/3", "val_tpl": "{{ 'ON' if value_json.d|int|bitwise_and(8) else 'OFF' }}", "uniq_id": "PICandESPWebserver-11_ra3"},
+"ra4": {"p": "switch", "name": "RA4", "cmd_t": "PICandESPWebserver-11/led/4", "val_tpl": "{{ 'ON' if value_json.d|int|bitwise_and(16) else 'OFF' }}", "uniq_id": "PICandESPWebserver-11_ra4"},
+"ra5": {"p": "switch", "name": "RA5", "cmd_t": "PICandESPWebserver-11/led/5", "val_tpl": "{{ 'ON' if value_json.d|int|bitwise_and(32) else 'OFF' }}", "uniq_id": "PICandESPWebserver-11_ra5"},
+"ra6": {"p": "switch", "name": "RA6", "cmd_t": "PICandESPWebserver-11/led/6", "val_tpl": "{{ 'ON' if value_json.d|int|bitwise_and(64) else 'OFF' }}", "uniq_id": "PICandESPWebserver-11_ra6"},
+"ra7": {"p": "switch", "name": "RA7", "cmd_t": "PICandESPWebserver-11/led/7", "val_tpl": "{{ 'ON' if value_json.d|int|bitwise_and(128) else 'OFF' }}", "uniq_id": "PICandESPWebserver-11_ra7"}
+}
+}

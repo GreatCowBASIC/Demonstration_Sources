@@ -1,0 +1,5110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Compilation Report</title>
+<style>
+    body {
+        font-family: monospace;
+        line-height: 1.4;
+        margin: 20px;
+        max-width: 1400px;
+    }
+    h1, h2 {
+        font-family: monospace;
+    }
+    table {
+        font-family: monospace;
+        border-collapse: collapse;
+        width: 100%;
+        margin: 1em 0;
+    }
+    th, td {
+        border: 1px solid #ccc;
+        padding: 8px;
+        text-align: left;
+    }
+    thead tr {
+        background-color: #e0e0e0;
+    }
+    .summary p {
+        margin: 0.4em 0;
+    }
+    .table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 1em 0;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    .table-wrapper table {
+        min-width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .table-wrapper th, .table-wrapper td {
+        white-space: nowrap;
+    }
+    .table-wrapper::-webkit-scrollbar {
+        height: 8px;
+    }
+    .table-wrapper::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+    .table-wrapper::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 4px;
+    }
+    .table-wrapper::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+    details {
+        margin: 1em 0;
+    }
+    details > summary {
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 0.4em;
+        user-select: none;
+    }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary::marker { display: none; }
+    .toggle-icon {
+        width: 1em; height: 1em;
+        transition: transform 0.2s;
+        flex-shrink: 0;
+    }
+    details[open] .toggle-icon {
+        transform: rotate(90deg);
+    }
+    details > summary h2 {
+        display: inline;
+        margin: 0;
+    }
+    th { cursor: pointer; }
+    th.sort-asc::after  { content: ' \25B2'; font-size: 0.75em; }
+    th.sort-desc::after { content: ' \25BC'; font-size: 0.75em; }
+</style>
+</head>
+<body>
+<h1>Compilation Report</h1>
+<p>Compiler Version (YYYY-MM-DD): 2026.11.19 (Windows 64 bit) : Build 1678)</p>
+<h2>Compilation time</h2>
+<p> Compile time: 11.23438 seconds</p>
+<p> Assembly time: 2.519531 seconds</p>
+<p> Download time: 26.09375 seconds</p>
+<p> Total time: 39.84766 seconds</p>
+<h2>Chip resource usage:</h2>
+<p>Chip Model: 18F47Q43</p>
+<p>Program Memory: 30255/65536 words (46.17%)</p>
+<p>RAM: 2593/8192 bytes (31.65%)</p>
+<p> OSC: HFINTOSC_64MHZ, 64Mhz (Internal oscillator)</p>
+<script>
+function sortTableById(tableId, numericCols, n) {
+  var table = document.getElementById(tableId);
+  if (!table) return;
+  var tbody = table.tBodies[0];
+  var rows = Array.from(tbody.rows);
+  var th = table.tHead.rows[0].cells[n];
+  var asc = th.classList.contains('sort-desc');
+  var ths = table.tHead.rows[0].cells;
+  for (var k = 0; k < ths.length; k++) {
+    ths[k].classList.remove('sort-asc','sort-desc');
+  }
+  th.classList.add(asc ? 'sort-asc' : 'sort-desc');
+  var isNum = numericCols.indexOf(n) >= 0;
+  rows.sort(function(a, b) {
+    var x = a.cells[n].textContent.trim();
+    var y = b.cells[n].textContent.trim();
+    if (isNum) { x = parseFloat(x) || 0; y = parseFloat(y) || 0; }
+    else { x = x.toLowerCase(); y = y.toLowerCase(); }
+    if (x < y) return asc ? -1 : 1;
+    if (x > y) return asc ? 1 : -1;
+    return 0;
+  });
+  rows.forEach(function(r) { tbody.appendChild(r); });
+}
+</script>
+<details><summary><svg class="toggle-icon" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><polygon points="4,2 12,8 4,14"/></svg><h2>Variable Memory Map</h2></summary>
+<div class="table-wrapper">
+<table id="varTable">
+<thead><tr>
+<th onclick="sortTableById('varTable',[1,3],0)">Variable Name</th>
+<th onclick="sortTableById('varTable',[1,3],1)">Address (Dec)</th>
+<th onclick="sortTableById('varTable',[1,3],2)">Address (Hex)</th>
+<th onclick="sortTableById('varTable',[1,3],3)">Size Allocated (bytes)</th>
+<th onclick="sortTableById('varTable',[1,3],4)">Bank / Location</th>
+</tr></thead><tbody>
+<tr>
+<td>ACTIONMASK</td>
+<td>1293</td>
+<td>0x050D</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>ACTIONNO</td>
+<td>1296</td>
+<td>0x0510</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>ADREADPORT</td>
+<td>1297</td>
+<td>0x0511</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>ARP_RESOLVE</td>
+<td>1298</td>
+<td>0x0512</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>COMMAND</td>
+<td>1299</td>
+<td>0x0513</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>COMMANDCHAR</td>
+<td>1300</td>
+<td>0x0514</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>COMMANDMASK</td>
+<td>1301</td>
+<td>0x0515</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>COMMANDPIN</td>
+<td>1302</td>
+<td>0x0516</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>COMMANDSET</td>
+<td>1303</td>
+<td>0x0517</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>COMPORT</td>
+<td>1304</td>
+<td>0x0518</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>CONCHAR</td>
+<td>1305</td>
+<td>0x0519</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>CONLINES</td>
+<td>1306</td>
+<td>0x051A</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>CONSOLE_AVAILABLE</td>
+<td>1307</td>
+<td>0x051B</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>CONSOLE_READ</td>
+<td>1308</td>
+<td>0x051C</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>CONVALUE</td>
+<td>1309</td>
+<td>0x051D</td>
+<td>4</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DELAYTEMP</td>
+<td>1280</td>
+<td>0x0500</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DELAYTEMP2</td>
+<td>1281</td>
+<td>0x0501</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCPBYTE</td>
+<td>1313</td>
+<td>0x0521</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCPEND</td>
+<td>1314</td>
+<td>0x0522</td>
+<td>2</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCPINDEX</td>
+<td>1316</td>
+<td>0x0524</td>
+<td>2</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCPNAMEINDEX</td>
+<td>1318</td>
+<td>0x0526</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCPOPT</td>
+<td>1319</td>
+<td>0x0527</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCPOPTLEN</td>
+<td>1320</td>
+<td>0x0528</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCPSLOT</td>
+<td>1321</td>
+<td>0x0529</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCPTRY</td>
+<td>1322</td>
+<td>0x052A</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCPTYPE</td>
+<td>1323</td>
+<td>0x052B</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCPUNICAST</td>
+<td>1324</td>
+<td>0x052C</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCPWAITSTART</td>
+<td>1325</td>
+<td>0x052D</td>
+<td>4</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCPWANTED</td>
+<td>1329</td>
+<td>0x0531</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_ANSWERED</td>
+<td>1330</td>
+<td>0x0532</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_BOUND</td>
+<td>1331</td>
+<td>0x0533</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_DNS1</td>
+<td>1332</td>
+<td>0x0534</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_DNS2</td>
+<td>1333</td>
+<td>0x0535</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_DNS3</td>
+<td>1334</td>
+<td>0x0536</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_DNS4</td>
+<td>1335</td>
+<td>0x0537</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_ELAPSED</td>
+<td>1336</td>
+<td>0x0538</td>
+<td>4</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_LEASETIME</td>
+<td>1340</td>
+<td>0x053C</td>
+<td>4</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_POS</td>
+<td>1344</td>
+<td>0x0540</td>
+<td>2</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RENEW</td>
+<td>1346</td>
+<td>0x0542</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RETRYCOUNTDOWN</td>
+<td>1347</td>
+<td>0x0543</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXDNS1</td>
+<td>1348</td>
+<td>0x0544</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXDNS2</td>
+<td>1349</td>
+<td>0x0545</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXDNS3</td>
+<td>1350</td>
+<td>0x0546</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXDNS4</td>
+<td>1351</td>
+<td>0x0547</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXIP1</td>
+<td>1352</td>
+<td>0x0548</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXIP2</td>
+<td>1353</td>
+<td>0x0549</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXIP3</td>
+<td>1354</td>
+<td>0x054A</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXIP4</td>
+<td>1355</td>
+<td>0x054B</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXLEASE</td>
+<td>1356</td>
+<td>0x054C</td>
+<td>4</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXMASK1</td>
+<td>1360</td>
+<td>0x0550</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXMASK2</td>
+<td>1361</td>
+<td>0x0551</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXMASK3</td>
+<td>1362</td>
+<td>0x0552</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXMASK4</td>
+<td>1363</td>
+<td>0x0553</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXROUTER1</td>
+<td>1364</td>
+<td>0x0554</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXROUTER2</td>
+<td>1365</td>
+<td>0x0555</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXROUTER3</td>
+<td>1366</td>
+<td>0x0556</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXROUTER4</td>
+<td>1367</td>
+<td>0x0557</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXSERVER1</td>
+<td>1368</td>
+<td>0x0558</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXSERVER2</td>
+<td>1369</td>
+<td>0x0559</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXSERVER3</td>
+<td>1370</td>
+<td>0x055A</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXSERVER4</td>
+<td>1371</td>
+<td>0x055B</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_RXTYPE</td>
+<td>1372</td>
+<td>0x055C</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_SERVER1</td>
+<td>1373</td>
+<td>0x055D</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_SERVER2</td>
+<td>1374</td>
+<td>0x055E</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_SERVER3</td>
+<td>1375</td>
+<td>0x055F</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>DHCP_SERVER4</td>
+<td>1376</td>
+<td>0x0560</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DHCP_START</td>
+<td>1377</td>
+<td>0x0561</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DHCP_TICK</td>
+<td>1378</td>
+<td>0x0562</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DHCP_WAITFOR</td>
+<td>1379</td>
+<td>0x0563</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DHCP_XID</td>
+<td>1380</td>
+<td>0x0564</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DISCOVERYINDEX</td>
+<td>1384</td>
+<td>0x0568</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DISCOVERYVALUE</td>
+<td>1386</td>
+<td>0x056A</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSCHAR</td>
+<td>1387</td>
+<td>0x056B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSCLASS</td>
+<td>1388</td>
+<td>0x056C</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSCOUNT</td>
+<td>1390</td>
+<td>0x056E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSFINAL</td>
+<td>1391</td>
+<td>0x056F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSINDEX</td>
+<td>1392</td>
+<td>0x0570</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSIP1</td>
+<td>1393</td>
+<td>0x0571</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSIP2</td>
+<td>1394</td>
+<td>0x0572</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSIP3</td>
+<td>1395</td>
+<td>0x0573</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSIP4</td>
+<td>1396</td>
+<td>0x0574</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSLABEL</td>
+<td>1397</td>
+<td>0x0575</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSLABELPOS</td>
+<td>1398</td>
+<td>0x0576</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSLEN</td>
+<td>1400</td>
+<td>0x0578</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSRCODE</td>
+<td>1401</td>
+<td>0x0579</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSRDLENGTH</td>
+<td>1402</td>
+<td>0x057A</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSSET1</td>
+<td>1404</td>
+<td>0x057C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSSET2</td>
+<td>1405</td>
+<td>0x057D</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSSET3</td>
+<td>1406</td>
+<td>0x057E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSSET4</td>
+<td>1407</td>
+<td>0x057F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSSLOT</td>
+<td>1408</td>
+<td>0x0580</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSSTART</td>
+<td>1409</td>
+<td>0x0581</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSSTATUS</td>
+<td>1413</td>
+<td>0x0585</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSTRY</td>
+<td>1414</td>
+<td>0x0586</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSTYPE</td>
+<td>1415</td>
+<td>0x0587</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNSWAITMS</td>
+<td>1417</td>
+<td>0x0589</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_ANSWERED</td>
+<td>1419</td>
+<td>0x058B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_END</td>
+<td>1420</td>
+<td>0x058C</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_ID</td>
+<td>1422</td>
+<td>0x058E</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_IP1</td>
+<td>1424</td>
+<td>0x0590</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_IP2</td>
+<td>1425</td>
+<td>0x0591</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_IP3</td>
+<td>1426</td>
+<td>0x0592</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_IP4</td>
+<td>1427</td>
+<td>0x0593</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_POS</td>
+<td>1428</td>
+<td>0x0594</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_RESULT</td>
+<td>1430</td>
+<td>0x0596</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_RXIP1</td>
+<td>1431</td>
+<td>0x0597</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_RXIP2</td>
+<td>1432</td>
+<td>0x0598</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_RXIP3</td>
+<td>1433</td>
+<td>0x0599</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_RXIP4</td>
+<td>1434</td>
+<td>0x059A</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_SENDQUERY</td>
+<td>1435</td>
+<td>0x059B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_SERVERIP1</td>
+<td>1436</td>
+<td>0x059C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_SERVERIP2</td>
+<td>1437</td>
+<td>0x059D</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_SERVERIP3</td>
+<td>1438</td>
+<td>0x059E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_SERVERIP4</td>
+<td>1439</td>
+<td>0x059F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_SKIPNAME</td>
+<td>1440</td>
+<td>0x05A0</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>DNS_STATUS</td>
+<td>1441</td>
+<td>0x05A1</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>ENC_LINKUP</td>
+<td>1442</td>
+<td>0x05A2</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>ENC_TRANSMIT</td>
+<td>1443</td>
+<td>0x05A3</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>ETHFRAME</td>
+<td>8871</td>
+<td>0x22A7</td>
+<td>601</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>FNLSL</td>
+<td>1444</td>
+<td>0x05A4</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>FNLSR</td>
+<td>1448</td>
+<td>0x05A8</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>FRAMEISMYMAC</td>
+<td>1452</td>
+<td>0x05AC</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>FWBUILD</td>
+<td>7848</td>
+<td>0x1EA8</td>
+<td>6</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>FWBUILDNO</td>
+<td>1453</td>
+<td>0x05AD</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>FWCHAR</td>
+<td>1455</td>
+<td>0x05AF</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>FWDIGITPOS</td>
+<td>1456</td>
+<td>0x05B0</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>FWINDEX</td>
+<td>1457</td>
+<td>0x05B1</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>FWNAME</td>
+<td>8056</td>
+<td>0x1F78</td>
+<td>33</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>FWTIME</td>
+<td>7942</td>
+<td>0x1F06</td>
+<td>20</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>FWTWODIGITS</td>
+<td>1458</td>
+<td>0x05B2</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>GCBBUILDSTR</td>
+<td>8206</td>
+<td>0x200E</td>
+<td>41</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>GCBBUILDTIMESTR</td>
+<td>8165</td>
+<td>0x1FE5</td>
+<td>41</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTPBYTE</td>
+<td>1459</td>
+<td>0x05B3</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTPCOUNT</td>
+<td>1460</td>
+<td>0x05B4</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTPEMITBYTE</td>
+<td>1462</td>
+<td>0x05B6</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTPINDEX</td>
+<td>1463</td>
+<td>0x05B7</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTPLENGTH</td>
+<td>1465</td>
+<td>0x05B9</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTPLENINDEX</td>
+<td>1467</td>
+<td>0x05BB</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTPOFFSET</td>
+<td>1469</td>
+<td>0x05BD</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTPPATHCHAR</td>
+<td>1471</td>
+<td>0x05BF</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTPPATHNEXT</td>
+<td>1472</td>
+<td>0x05C0</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTPVALUENO</td>
+<td>1473</td>
+<td>0x05C1</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTPVALUES</td>
+<td>1474</td>
+<td>0x05C2</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTP_FROM</td>
+<td>1476</td>
+<td>0x05C4</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTP_HEADLENGTH</td>
+<td>1478</td>
+<td>0x05C6</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTP_JSON</td>
+<td>1480</td>
+<td>0x05C8</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTP_PAGEBYTE</td>
+<td>1481</td>
+<td>0x05C9</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTP_PAGELENGTH</td>
+<td>1482</td>
+<td>0x05CA</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTP_PAGENO</td>
+<td>1484</td>
+<td>0x05CC</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTP_PAGETYPE</td>
+<td>1485</td>
+<td>0x05CD</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTP_PAGEVALUE</td>
+<td>1486</td>
+<td>0x05CE</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTP_POS</td>
+<td>1487</td>
+<td>0x05CF</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTP_REPLY</td>
+<td>1489</td>
+<td>0x05D1</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTP_ROUTE</td>
+<td>1490</td>
+<td>0x05D2</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTP_STREAMPOS</td>
+<td>1491</td>
+<td>0x05D3</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>HTTP_TO</td>
+<td>1493</td>
+<td>0x05D5</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>INCHAR</td>
+<td>1495</td>
+<td>0x05D7</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IP1</td>
+<td>1496</td>
+<td>0x05D8</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IP2</td>
+<td>1497</td>
+<td>0x05D9</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IP3</td>
+<td>1498</td>
+<td>0x05DA</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IP4</td>
+<td>1499</td>
+<td>0x05DB</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IPBCLENGTH</td>
+<td>1500</td>
+<td>0x05DC</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IPBCPROTO</td>
+<td>1502</td>
+<td>0x05DE</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IPTO1</td>
+<td>1503</td>
+<td>0x05DF</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IPTO2</td>
+<td>1504</td>
+<td>0x05E0</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IPTO3</td>
+<td>1505</td>
+<td>0x05E1</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IPTO4</td>
+<td>1506</td>
+<td>0x05E2</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IPTOLENGTH</td>
+<td>1507</td>
+<td>0x05E3</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IPTOPROTO</td>
+<td>1509</td>
+<td>0x05E5</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IPTOSLOT</td>
+<td>1510</td>
+<td>0x05E6</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IP_LENGTH</td>
+<td>1511</td>
+<td>0x05E7</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IP_RESOLVENEXTHOP</td>
+<td>1513</td>
+<td>0x05E9</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>IP_RXBROADCAST</td>
+<td>1514</td>
+<td>0x05EA</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>JSONBYTE</td>
+<td>1515</td>
+<td>0x05EB</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>JSONINDEX</td>
+<td>1516</td>
+<td>0x05EC</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>JSONLENGTH</td>
+<td>1518</td>
+<td>0x05EE</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>JSONVALUENO</td>
+<td>1520</td>
+<td>0x05F0</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>LASTSECOND</td>
+<td>1521</td>
+<td>0x05F1</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>LEAPYEAR</td>
+<td>1525</td>
+<td>0x05F5</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>LEN</td>
+<td>1527</td>
+<td>0x05F7</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MILLIS</td>
+<td>1528</td>
+<td>0x05F8</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MONTHNO</td>
+<td>1532</td>
+<td>0x05FC</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MONTHYEAR</td>
+<td>1533</td>
+<td>0x05FD</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTBYTE</td>
+<td>1535</td>
+<td>0x05FF</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTCMDCHAR</td>
+<td>1536</td>
+<td>0x0600</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTCOUNT</td>
+<td>1537</td>
+<td>0x0601</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTDISCINDEX</td>
+<td>1539</td>
+<td>0x0603</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTDISCREMAINING</td>
+<td>1540</td>
+<td>0x0604</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTDISCTOPIC</td>
+<td>8290</td>
+<td>0x2062</td>
+<td>49</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTINDEX</td>
+<td>1542</td>
+<td>0x0606</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTLENGTH</td>
+<td>1544</td>
+<td>0x0608</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTNEXT</td>
+<td>1545</td>
+<td>0x0609</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTOFFSET</td>
+<td>1547</td>
+<td>0x060B</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTPAYLOAD</td>
+<td>1549</td>
+<td>0x060D</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTPOS</td>
+<td>1551</td>
+<td>0x060F</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTPREFIX</td>
+<td>7983</td>
+<td>0x1F2F</td>
+<td>21</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTPUBSTART</td>
+<td>1553</td>
+<td>0x0611</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTPUBSTOP</td>
+<td>1555</td>
+<td>0x0613</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTSETTING</td>
+<td>1557</td>
+<td>0x0615</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTSTOP</td>
+<td>1558</td>
+<td>0x0616</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTTCPSTATE</td>
+<td>1560</td>
+<td>0x0618</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTTEXTINDEX</td>
+<td>1561</td>
+<td>0x0619</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTTOPIC</td>
+<td>1562</td>
+<td>0x061A</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTTOPICLENGTH</td>
+<td>1564</td>
+<td>0x061C</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTTYPE</td>
+<td>1566</td>
+<td>0x061E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTTVALUE</td>
+<td>1567</td>
+<td>0x061F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTT_ANNOUNCEPENDING</td>
+<td>1568</td>
+<td>0x0620</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTT_DISCOVERYBYTE</td>
+<td>1569</td>
+<td>0x0621</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTT_DISCOVERYLENGTH</td>
+<td>1570</td>
+<td>0x0622</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTT_ONLINEPENDING</td>
+<td>1572</td>
+<td>0x0624</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTT_PUBLISHLEFT</td>
+<td>1573</td>
+<td>0x0625</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTT_QUIETSECONDS</td>
+<td>1574</td>
+<td>0x0626</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTT_RETRYLEFT</td>
+<td>1575</td>
+<td>0x0627</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTT_STATE</td>
+<td>1576</td>
+<td>0x0628</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTT_TX</td>
+<td>8513</td>
+<td>0x2141</td>
+<td>101</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTT_TXEXTRA</td>
+<td>1577</td>
+<td>0x0629</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTT_TXLENGTH</td>
+<td>1579</td>
+<td>0x062B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MQTT_WAITLEFT</td>
+<td>1580</td>
+<td>0x062C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>MSCTR_</td>
+<td>1581</td>
+<td>0x062D</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NET_GATEWAY1</td>
+<td>1585</td>
+<td>0x0631</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NET_GATEWAY2</td>
+<td>1586</td>
+<td>0x0632</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NET_GATEWAY3</td>
+<td>1587</td>
+<td>0x0633</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NET_GATEWAY4</td>
+<td>1588</td>
+<td>0x0634</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NET_IP1</td>
+<td>1589</td>
+<td>0x0635</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NET_IP2</td>
+<td>1590</td>
+<td>0x0636</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NET_IP3</td>
+<td>1591</td>
+<td>0x0637</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NET_IP4</td>
+<td>1592</td>
+<td>0x0638</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NET_MASK1</td>
+<td>1593</td>
+<td>0x0639</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NET_MASK2</td>
+<td>1594</td>
+<td>0x063A</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NET_MASK3</td>
+<td>1595</td>
+<td>0x063B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NET_MASK4</td>
+<td>1596</td>
+<td>0x063C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NEXTHOP1</td>
+<td>1597</td>
+<td>0x063D</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NEXTHOP2</td>
+<td>1598</td>
+<td>0x063E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NEXTHOP3</td>
+<td>1599</td>
+<td>0x063F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NEXTHOP4</td>
+<td>1600</td>
+<td>0x0640</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>NUMBITS</td>
+<td>1601</td>
+<td>0x0641</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>OFFSET</td>
+<td>1602</td>
+<td>0x0642</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PAGEBYTE</td>
+<td>1603</td>
+<td>0x0643</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PAGECONFIG_MAPPING</td>
+<td>8127</td>
+<td>0x1FBF</td>
+<td>38</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PAGECONFIG_MAPPINGTYPE</td>
+<td>8089</td>
+<td>0x1F99</td>
+<td>38</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PAGEHOME_MAPPING</td>
+<td>8030</td>
+<td>0x1F5E</td>
+<td>26</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PAGEHOME_MAPPINGTYPE</td>
+<td>8004</td>
+<td>0x1F44</td>
+<td>26</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PAGEINDEX</td>
+<td>1604</td>
+<td>0x0644</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PAGELENGTH</td>
+<td>1606</td>
+<td>0x0646</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PAGENO</td>
+<td>1608</td>
+<td>0x0648</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PAGESOLUTION_MAPPING</td>
+<td>8453</td>
+<td>0x2105</td>
+<td>60</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PAGESOLUTION_MAPPINGTYPE</td>
+<td>8393</td>
+<td>0x20C9</td>
+<td>60</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PAGEVALUE</td>
+<td>7878</td>
+<td>0x1EC6</td>
+<td>13</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PART</td>
+<td>7838</td>
+<td>0x1E9E</td>
+<td>10</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PARTNO</td>
+<td>1609</td>
+<td>0x0649</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PATHCHAR</td>
+<td>1610</td>
+<td>0x064A</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PINGINDEX</td>
+<td>1611</td>
+<td>0x064B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PINGIR</td>
+<td>1612</td>
+<td>0x064C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PINGLENGTH</td>
+<td>1613</td>
+<td>0x064D</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PINGNO</td>
+<td>1615</td>
+<td>0x064F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PINGREPLIED</td>
+<td>1616</td>
+<td>0x0650</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PINGSEQ</td>
+<td>1617</td>
+<td>0x0651</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PINGSIZE</td>
+<td>1619</td>
+<td>0x0653</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PINGSTART</td>
+<td>1621</td>
+<td>0x0655</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PINGTIME</td>
+<td>1625</td>
+<td>0x0659</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PIP1</td>
+<td>1629</td>
+<td>0x065D</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PIP2</td>
+<td>1630</td>
+<td>0x065E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PIP3</td>
+<td>1631</td>
+<td>0x065F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PIP4</td>
+<td>1632</td>
+<td>0x0660</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PRINTLEN</td>
+<td>1633</td>
+<td>0x0661</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PRIP1</td>
+<td>1634</td>
+<td>0x0662</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PRIP2</td>
+<td>1635</td>
+<td>0x0663</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PRIP3</td>
+<td>1636</td>
+<td>0x0664</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>PRIP4</td>
+<td>1637</td>
+<td>0x0665</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>READAD</td>
+<td>1638</td>
+<td>0x0666</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>READIP1</td>
+<td>1639</td>
+<td>0x0667</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>READIP2</td>
+<td>1640</td>
+<td>0x0668</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>READIP3</td>
+<td>1641</td>
+<td>0x0669</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>READIP4</td>
+<td>1642</td>
+<td>0x066A</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>READIPOK</td>
+<td>1643</td>
+<td>0x066B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>READOK</td>
+<td>1644</td>
+<td>0x066C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>REQUESTCOUNT</td>
+<td>1645</td>
+<td>0x066D</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>RIGNAME</td>
+<td>7865</td>
+<td>0x1EB9</td>
+<td>13</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SAVEFSR0H</td>
+<td>1646</td>
+<td>0x066E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SAVEFSR0L</td>
+<td>1647</td>
+<td>0x066F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SAVESYSBYTETEMPX</td>
+<td>1648</td>
+<td>0x0670</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SAVESYSTEMP1</td>
+<td>1649</td>
+<td>0x0671</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SAVESYSWORDTEMPA</td>
+<td>1651</td>
+<td>0x0673</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SAVESYSWORDTEMPB</td>
+<td>1653</td>
+<td>0x0675</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SERDATA</td>
+<td>1655</td>
+<td>0x0677</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SERPRINTVAL</td>
+<td>1656</td>
+<td>0x0678</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SERRX_AVAILABLE</td>
+<td>1660</td>
+<td>0x067C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SERRX_BUFFER</td>
+<td>8614</td>
+<td>0x21A6</td>
+<td>257</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SERRX_HEAD</td>
+<td>1661</td>
+<td>0x067D</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SERRX_NEXT</td>
+<td>1663</td>
+<td>0x067F</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SERRX_READ</td>
+<td>1665</td>
+<td>0x0681</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SERRX_TAIL</td>
+<td>1666</td>
+<td>0x0682</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SETGW1</td>
+<td>1668</td>
+<td>0x0684</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SETGW2</td>
+<td>1669</td>
+<td>0x0685</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SETGW3</td>
+<td>1670</td>
+<td>0x0686</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SETGW4</td>
+<td>1671</td>
+<td>0x0687</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SETIP1</td>
+<td>1672</td>
+<td>0x0688</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SETIP2</td>
+<td>1673</td>
+<td>0x0689</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SETIP3</td>
+<td>1674</td>
+<td>0x068A</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SETIP4</td>
+<td>1675</td>
+<td>0x068B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SETMASK1</td>
+<td>1676</td>
+<td>0x068C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SETMASK2</td>
+<td>1677</td>
+<td>0x068D</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SETMASK3</td>
+<td>1678</td>
+<td>0x068E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SETMASK4</td>
+<td>1679</td>
+<td>0x068F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPCOUNTDOWN</td>
+<td>1680</td>
+<td>0x0690</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPDAYS</td>
+<td>1682</td>
+<td>0x0692</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPDAYSINYEAR</td>
+<td>1686</td>
+<td>0x0696</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPHOURSECONDS</td>
+<td>1688</td>
+<td>0x0698</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPINDEX</td>
+<td>1692</td>
+<td>0x069C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPMONTHDAYS</td>
+<td>1693</td>
+<td>0x069D</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPNEW</td>
+<td>1694</td>
+<td>0x069E</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPREST</td>
+<td>1698</td>
+<td>0x06A2</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPSET1</td>
+<td>1702</td>
+<td>0x06A6</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPSET2</td>
+<td>1703</td>
+<td>0x06A7</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPSET3</td>
+<td>1704</td>
+<td>0x06A8</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPSET4</td>
+<td>1705</td>
+<td>0x06A9</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPSLOT</td>
+<td>1706</td>
+<td>0x06AA</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPSTART</td>
+<td>1707</td>
+<td>0x06AB</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPSTEPDIFF</td>
+<td>1711</td>
+<td>0x06AF</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPSTEPRUN</td>
+<td>1715</td>
+<td>0x06B3</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTPUNIX</td>
+<td>1719</td>
+<td>0x06B7</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_ANSWERED</td>
+<td>1723</td>
+<td>0x06BB</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_DAY</td>
+<td>1724</td>
+<td>0x06BC</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_DAYSINMONTH</td>
+<td>1725</td>
+<td>0x06BD</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_HELD</td>
+<td>1726</td>
+<td>0x06BE</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_HELDMILLIS</td>
+<td>1727</td>
+<td>0x06BF</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_HELDSECONDS</td>
+<td>1731</td>
+<td>0x06C3</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_HOUR</td>
+<td>1735</td>
+<td>0x06C7</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_ISLEAP</td>
+<td>1736</td>
+<td>0x06C8</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_MINUTE</td>
+<td>1737</td>
+<td>0x06C9</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_MONTH</td>
+<td>1738</td>
+<td>0x06CA</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_NONCE</td>
+<td>1739</td>
+<td>0x06CB</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_REJECTED</td>
+<td>1743</td>
+<td>0x06CF</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_REJECTS</td>
+<td>1744</td>
+<td>0x06D0</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_REQUEST</td>
+<td>1746</td>
+<td>0x06D2</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_SECOND</td>
+<td>1747</td>
+<td>0x06D3</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_SECONDS</td>
+<td>1748</td>
+<td>0x06D4</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_SERVERIP1</td>
+<td>1752</td>
+<td>0x06D8</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_SERVERIP2</td>
+<td>1753</td>
+<td>0x06D9</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_SERVERIP3</td>
+<td>1754</td>
+<td>0x06DA</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_SERVERIP4</td>
+<td>1755</td>
+<td>0x06DB</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_STEPOK</td>
+<td>1756</td>
+<td>0x06DC</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_STRATUM</td>
+<td>1757</td>
+<td>0x06DD</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_SYNCMILLIS</td>
+<td>1758</td>
+<td>0x06DE</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_VALID</td>
+<td>1762</td>
+<td>0x06E2</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SNTP_YEAR</td>
+<td>1763</td>
+<td>0x06E3</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SOLSPITENTHS</td>
+<td>1765</td>
+<td>0x06E5</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SOLUTIONVALUE</td>
+<td>1767</td>
+<td>0x06E7</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SOLVALUENO</td>
+<td>1768</td>
+<td>0x06E8</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SPICLOCKMODE</td>
+<td>1769</td>
+<td>0x06E9</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SPICURRENTMODE</td>
+<td>1770</td>
+<td>0x06EA</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SPIRXDATA</td>
+<td>1771</td>
+<td>0x06EB</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SPITXDATA</td>
+<td>1772</td>
+<td>0x06EC</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STACKLINK</td>
+<td>1773</td>
+<td>0x06ED</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STACK_DHCPEVENT</td>
+<td>1774</td>
+<td>0x06EE</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STACK_ENCRESETREPORT</td>
+<td>1775</td>
+<td>0x06EF</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STACK_ENCRESETS</td>
+<td>1776</td>
+<td>0x06F0</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STACK_LEASEFIXED</td>
+<td>1778</td>
+<td>0x06F2</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STACK_LINKTENTHS</td>
+<td>1779</td>
+<td>0x06F3</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STACK_SPIREPORTED</td>
+<td>1781</td>
+<td>0x06F5</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STACK_STARTADDRESS</td>
+<td>1783</td>
+<td>0x06F7</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STACK_TICK</td>
+<td>1784</td>
+<td>0x06F8</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_DHCPACKS</td>
+<td>1785</td>
+<td>0x06F9</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_DHCPBAD</td>
+<td>1787</td>
+<td>0x06FB</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_DHCPNAKS</td>
+<td>1789</td>
+<td>0x06FD</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_DHCPOFFERS</td>
+<td>1791</td>
+<td>0x06FF</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_DHCPRENEWALS</td>
+<td>1793</td>
+<td>0x0701</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_DHCPSENT</td>
+<td>1795</td>
+<td>0x0703</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_DHCPTIMEOUTS</td>
+<td>1797</td>
+<td>0x0705</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_DNSANSWERS</td>
+<td>1799</td>
+<td>0x0707</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_DNSBAD</td>
+<td>1801</td>
+<td>0x0709</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_DNSERRORS</td>
+<td>1803</td>
+<td>0x070B</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_DNSNOTFOUND</td>
+<td>1805</td>
+<td>0x070D</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_DNSQUERIES</td>
+<td>1807</td>
+<td>0x070F</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_DNSTIMEOUTS</td>
+<td>1809</td>
+<td>0x0711</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_HTTPACTIONS</td>
+<td>1811</td>
+<td>0x0713</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_HTTPNOTFOUND</td>
+<td>1813</td>
+<td>0x0715</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_HTTPPAGES</td>
+<td>1815</td>
+<td>0x0717</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_SNTPBAD</td>
+<td>1817</td>
+<td>0x0719</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_SNTPNOROUTE</td>
+<td>1819</td>
+<td>0x071B</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_SNTPREPLIES</td>
+<td>1821</td>
+<td>0x071D</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_SNTPREQUESTS</td>
+<td>1823</td>
+<td>0x071F</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_SNTPTIMEOUTS</td>
+<td>1825</td>
+<td>0x0721</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_SYSLOGNOSERVER</td>
+<td>1827</td>
+<td>0x0723</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_SYSLOGSENT</td>
+<td>1829</td>
+<td>0x0725</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STAT_UDPSENT</td>
+<td>1831</td>
+<td>0x0727</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>STRINGPOINTER</td>
+<td>1833</td>
+<td>0x0729</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSARRAYTEMP1</td>
+<td>1834</td>
+<td>0x072A</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSARRAYTEMP2</td>
+<td>1836</td>
+<td>0x072C</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSARRAYTEMP3</td>
+<td>1838</td>
+<td>0x072E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSARRAYTEMP4</td>
+<td>1839</td>
+<td>0x072F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSBSR</td>
+<td>1840</td>
+<td>0x0730</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSBYTETEMPA</td>
+<td>1285</td>
+<td>0x0505</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSBYTETEMPB</td>
+<td>1289</td>
+<td>0x0509</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSBYTETEMPX</td>
+<td>1280</td>
+<td>0x0500</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSCALCTEMPA</td>
+<td>1285</td>
+<td>0x0505</td>
+<td>4</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSCHARCOUNT</td>
+<td>1841</td>
+<td>0x0731</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSCONTEXTHANDLER</td>
+<td>1842</td>
+<td>0x0732</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSDHCPNAMEHANDLER</td>
+<td>1844</td>
+<td>0x0734</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSDIVLOOP</td>
+<td>1284</td>
+<td>0x0504</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSDIVMULTA</td>
+<td>1287</td>
+<td>0x0507</td>
+<td>2</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSDIVMULTB</td>
+<td>1291</td>
+<td>0x050B</td>
+<td>2</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSDIVMULTX</td>
+<td>1282</td>
+<td>0x0502</td>
+<td>2</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSDNSNAMEHANDLER</td>
+<td>1846</td>
+<td>0x0736</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSDNSQNAMEHANDLER</td>
+<td>1848</td>
+<td>0x0738</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSFORLOOPABSVALUE8</td>
+<td>1850</td>
+<td>0x073A</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSFORLOOPSTEP7</td>
+<td>1852</td>
+<td>0x073C</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSFWTEXTHANDLER</td>
+<td>1854</td>
+<td>0x073E</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSINTSTATESAVE0</td>
+<td>1856</td>
+<td>0x0740</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLENTEMPHANDLER</td>
+<td>1857</td>
+<td>0x0741</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOGBUILTCOUNT</td>
+<td>1859</td>
+<td>0x0743</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOGBUILTFROM</td>
+<td>1860</td>
+<td>0x0744</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOGBUILTINDEX</td>
+<td>1861</td>
+<td>0x0745</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOGCOUNT</td>
+<td>1862</td>
+<td>0x0746</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOGDIGIT</td>
+<td>1864</td>
+<td>0x0748</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOGDIVISOR</td>
+<td>1865</td>
+<td>0x0749</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOGHEXVALUE</td>
+<td>1867</td>
+<td>0x074B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOGINDEX</td>
+<td>1868</td>
+<td>0x074C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOGNIBBLE</td>
+<td>1869</td>
+<td>0x074D</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOGSTARTED</td>
+<td>1870</td>
+<td>0x074E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOGVALUE</td>
+<td>1871</td>
+<td>0x074F</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOG_BEGIN</td>
+<td>1873</td>
+<td>0x0751</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOG_BUILDTIME</td>
+<td>7962</td>
+<td>0x1F1A</td>
+<td>21</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOG_POS</td>
+<td>1874</td>
+<td>0x0752</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOG_RESETCAUSE</td>
+<td>1876</td>
+<td>0x0754</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLOG_SLOT</td>
+<td>1877</td>
+<td>0x0755</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLONGDIVMULTA</td>
+<td>1878</td>
+<td>0x0756</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLONGDIVMULTB</td>
+<td>1882</td>
+<td>0x075A</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLONGDIVMULTX</td>
+<td>1886</td>
+<td>0x075E</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSLONGTEMPA</td>
+<td>1285</td>
+<td>0x0505</td>
+<td>4</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSLONGTEMPB</td>
+<td>1289</td>
+<td>0x0509</td>
+<td>4</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSLONGTEMPX</td>
+<td>1280</td>
+<td>0x0500</td>
+<td>4</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSLOOKUPNAMEHANDLER</td>
+<td>1890</td>
+<td>0x0762</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSMQTTTEXTHANDLER</td>
+<td>1892</td>
+<td>0x0764</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSPRINTBUFFER</td>
+<td>7854</td>
+<td>0x1EAE</td>
+<td>11</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSPRINTBUFFLEN</td>
+<td>1894</td>
+<td>0x0766</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSPRINTDATAHANDLER</td>
+<td>1895</td>
+<td>0x0767</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSPRINTTEMP</td>
+<td>1897</td>
+<td>0x0769</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSREPEATTEMP1</td>
+<td>1898</td>
+<td>0x076A</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSREPEATTEMP2</td>
+<td>1900</td>
+<td>0x076C</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSREPEATTEMP3</td>
+<td>1902</td>
+<td>0x076E</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSREPEATTEMP4</td>
+<td>1904</td>
+<td>0x0770</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSREPEATTEMP5</td>
+<td>1905</td>
+<td>0x0771</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSREPEATTEMP6</td>
+<td>1906</td>
+<td>0x0772</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSSTATUS</td>
+<td>1295</td>
+<td>0x050F</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSSTRDATA</td>
+<td>1907</td>
+<td>0x0773</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSSTRINGA</td>
+<td>1287</td>
+<td>0x0507</td>
+<td>2</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSSTRINGLENGTH</td>
+<td>1286</td>
+<td>0x0506</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSSTRINGPARAM1</td>
+<td>7924</td>
+<td>0x1EF4</td>
+<td>18</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSSTRINGPARAM2</td>
+<td>8247</td>
+<td>0x2037</td>
+<td>43</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSSTRINGPARAM3</td>
+<td>8339</td>
+<td>0x2093</td>
+<td>54</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSSTRINGPARAM4</td>
+<td>7907</td>
+<td>0x1EE3</td>
+<td>17</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSSTRINGPARAM5</td>
+<td>7891</td>
+<td>0x1ED3</td>
+<td>16</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSSTRINGTEMP</td>
+<td>1908</td>
+<td>0x0774</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSSYSINSTRINGHANDLER</td>
+<td>1909</td>
+<td>0x0775</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSSYSLOGTEXTHANDLER</td>
+<td>1911</td>
+<td>0x0777</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSTEMP1</td>
+<td>1913</td>
+<td>0x0779</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSTEMP2</td>
+<td>1917</td>
+<td>0x077D</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSTEMP3</td>
+<td>1921</td>
+<td>0x0781</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSTEMP4</td>
+<td>1922</td>
+<td>0x0782</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSVALTEMP</td>
+<td>1923</td>
+<td>0x0783</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>SYSW</td>
+<td>1294</td>
+<td>0x050E</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSWAITTEMP10US</td>
+<td>1285</td>
+<td>0x0505</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSWAITTEMPMS</td>
+<td>1282</td>
+<td>0x0502</td>
+<td>2</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSWAITTEMPS</td>
+<td>1284</td>
+<td>0x0504</td>
+<td>1</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSWAITTEMPUS</td>
+<td>1285</td>
+<td>0x0505</td>
+<td>2</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSWORDTEMPA</td>
+<td>1285</td>
+<td>0x0505</td>
+<td>2</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSWORDTEMPB</td>
+<td>1289</td>
+<td>0x0509</td>
+<td>2</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>SYSWORDTEMPX</td>
+<td>1280</td>
+<td>0x0500</td>
+<td>2</td>
+<td>Shared/Access RAM (SA)</td>
+</tr>
+<tr>
+<td>TCPCLIENTLENGTH</td>
+<td>1924</td>
+<td>0x0784</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCPCON1</td>
+<td>1926</td>
+<td>0x0786</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCPCON2</td>
+<td>1927</td>
+<td>0x0787</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCPCON3</td>
+<td>1928</td>
+<td>0x0788</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCPCON4</td>
+<td>1929</td>
+<td>0x0789</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCPCONPORT</td>
+<td>1930</td>
+<td>0x078A</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCPFILLCOUNT</td>
+<td>1932</td>
+<td>0x078C</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCPFILLOFFSET</td>
+<td>1934</td>
+<td>0x078E</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCPSTREAMCLOSE</td>
+<td>1936</td>
+<td>0x0790</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCPSTREAMLENGTH</td>
+<td>1937</td>
+<td>0x0791</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCP_CLIENTBUSY</td>
+<td>1939</td>
+<td>0x0793</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCP_CLIENTSTATE</td>
+<td>1940</td>
+<td>0x0794</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCP_CONN</td>
+<td>1941</td>
+<td>0x0795</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCP_NEXTCLIENTPORT</td>
+<td>1942</td>
+<td>0x0796</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCP_RXDATA</td>
+<td>1944</td>
+<td>0x0798</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TCP_RXLENGTH</td>
+<td>1946</td>
+<td>0x079A</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TICKRESULT</td>
+<td>1948</td>
+<td>0x079C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TIMENOW</td>
+<td>1949</td>
+<td>0x079D</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TMRPOST</td>
+<td>1953</td>
+<td>0x07A1</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TMRPRES</td>
+<td>1954</td>
+<td>0x07A2</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TMRSOURCE</td>
+<td>1955</td>
+<td>0x07A3</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>TWODIGITS</td>
+<td>1956</td>
+<td>0x07A4</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>UDP_RXDSTPORT</td>
+<td>1957</td>
+<td>0x07A5</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>UDP_RXSRCPORT</td>
+<td>1959</td>
+<td>0x07A7</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>UDP_SEGLENGTH</td>
+<td>1961</td>
+<td>0x07A9</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>UDP_SEND</td>
+<td>1963</td>
+<td>0x07AB</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>VAL</td>
+<td>1964</td>
+<td>0x07AC</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>VALUENO</td>
+<td>1966</td>
+<td>0x07AE</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ2ADDR</td>
+<td>1967</td>
+<td>0x07AF</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ2BLK</td>
+<td>1969</td>
+<td>0x07B1</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ2BUCOUNT</td>
+<td>1970</td>
+<td>0x07B2</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ2BUPTR</td>
+<td>1972</td>
+<td>0x07B4</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ2BYTE</td>
+<td>1974</td>
+<td>0x07B6</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ2JUNK</td>
+<td>1975</td>
+<td>0x07B7</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ2LEN</td>
+<td>1976</td>
+<td>0x07B8</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ2OFF</td>
+<td>1978</td>
+<td>0x07BA</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ2ROOM</td>
+<td>1980</td>
+<td>0x07BC</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ2RW</td>
+<td>1982</td>
+<td>0x07BE</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ2SOCK</td>
+<td>1983</td>
+<td>0x07BF</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ5200_BURST</td>
+<td>1984</td>
+<td>0x07C0</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZARIP1</td>
+<td>1986</td>
+<td>0x07C2</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZARIP2</td>
+<td>1987</td>
+<td>0x07C3</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZARIP3</td>
+<td>1988</td>
+<td>0x07C4</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZARIP4</td>
+<td>1989</td>
+<td>0x07C5</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZBLK</td>
+<td>1990</td>
+<td>0x07C6</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZBUCOUNT</td>
+<td>1991</td>
+<td>0x07C7</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZBUPTR</td>
+<td>1993</td>
+<td>0x07C9</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZCCWAIT</td>
+<td>1995</td>
+<td>0x07CB</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZCKINDEX</td>
+<td>1996</td>
+<td>0x07CC</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZCKLENGTH</td>
+<td>1998</td>
+<td>0x07CE</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZCKSUM</td>
+<td>2000</td>
+<td>0x07D0</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZCKWORD</td>
+<td>2004</td>
+<td>0x07D4</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZCMD</td>
+<td>2006</td>
+<td>0x07D6</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZCMDSOCK</td>
+<td>2007</td>
+<td>0x07D7</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZCMDWAIT</td>
+<td>2008</td>
+<td>0x07D8</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZCOSOCK</td>
+<td>2009</td>
+<td>0x07D9</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZECIR</td>
+<td>2010</td>
+<td>0x07DA</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZECLENGTH</td>
+<td>2011</td>
+<td>0x07DB</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZECPORT</td>
+<td>2013</td>
+<td>0x07DD</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZECREAD</td>
+<td>2015</td>
+<td>0x07DF</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZECSIZE</td>
+<td>2017</td>
+<td>0x07E1</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZECWAIT</td>
+<td>2019</td>
+<td>0x07E3</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZGW1</td>
+<td>2020</td>
+<td>0x07E4</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZGW2</td>
+<td>2021</td>
+<td>0x07E5</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZGW3</td>
+<td>2022</td>
+<td>0x07E6</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZGW4</td>
+<td>2023</td>
+<td>0x07E7</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZINITSOCK</td>
+<td>2024</td>
+<td>0x07E8</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZIP1</td>
+<td>2025</td>
+<td>0x07E9</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZIP2</td>
+<td>2026</td>
+<td>0x07EA</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZIP3</td>
+<td>2027</td>
+<td>0x07EB</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZIP4</td>
+<td>2028</td>
+<td>0x07EC</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZLEN</td>
+<td>2029</td>
+<td>0x07ED</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZLKREG</td>
+<td>2031</td>
+<td>0x07EF</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZLSPORT</td>
+<td>2032</td>
+<td>0x07F0</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZLSSOCK</td>
+<td>2034</td>
+<td>0x07F2</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZMASK1</td>
+<td>2035</td>
+<td>0x07F3</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZMASK2</td>
+<td>2036</td>
+<td>0x07F4</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZMASK3</td>
+<td>2037</td>
+<td>0x07F5</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZMASK4</td>
+<td>2038</td>
+<td>0x07F6</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZMGGW</td>
+<td>2039</td>
+<td>0x07F7</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZMGNET</td>
+<td>2040</td>
+<td>0x07F8</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZOFF</td>
+<td>2041</td>
+<td>0x07F9</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZOPMODE</td>
+<td>2043</td>
+<td>0x07FB</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZOPPORT</td>
+<td>2044</td>
+<td>0x07FC</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZOPSOCK</td>
+<td>2046</td>
+<td>0x07FE</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZPMCOUNT</td>
+<td>2047</td>
+<td>0x07FF</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZPMFREE</td>
+<td>2049</td>
+<td>0x0801</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZPMIR</td>
+<td>2051</td>
+<td>0x0803</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZPMNOW</td>
+<td>2052</td>
+<td>0x0804</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZPMSOCK</td>
+<td>2054</td>
+<td>0x0806</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZPRADDR</td>
+<td>2055</td>
+<td>0x0807</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZPRINDEX</td>
+<td>2057</td>
+<td>0x0809</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZPROBE5200</td>
+<td>2058</td>
+<td>0x080A</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZPROBE5500</td>
+<td>2059</td>
+<td>0x080B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZR16ADDR</td>
+<td>2060</td>
+<td>0x080C</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZR16BLK</td>
+<td>2062</td>
+<td>0x080E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZR16BYTE</td>
+<td>2063</td>
+<td>0x080F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZR16DATA</td>
+<td>2064</td>
+<td>0x0810</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZR16SOCK</td>
+<td>2066</td>
+<td>0x0812</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRDADDR</td>
+<td>2067</td>
+<td>0x0813</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRDBLK</td>
+<td>2069</td>
+<td>0x0815</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRDCOUNT</td>
+<td>2070</td>
+<td>0x0816</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRDDATA</td>
+<td>2072</td>
+<td>0x0818</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRDPTR</td>
+<td>2073</td>
+<td>0x0819</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRDSOCK</td>
+<td>2075</td>
+<td>0x081B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRSNEW</td>
+<td>2076</td>
+<td>0x081C</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRSOLD</td>
+<td>2078</td>
+<td>0x081E</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRSSOCK</td>
+<td>2080</td>
+<td>0x0820</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRW</td>
+<td>2081</td>
+<td>0x0821</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRXBYTE</td>
+<td>2082</td>
+<td>0x0822</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRXCHUNK</td>
+<td>2083</td>
+<td>0x0823</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRXCOUNT</td>
+<td>2085</td>
+<td>0x0825</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRXPTR</td>
+<td>2087</td>
+<td>0x0827</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRXSOCK</td>
+<td>2089</td>
+<td>0x0829</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZRXTO</td>
+<td>2090</td>
+<td>0x082A</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSDDSTPORT</td>
+<td>2092</td>
+<td>0x082C</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSDLENGTH</td>
+<td>2094</td>
+<td>0x082E</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSDSLOT</td>
+<td>2096</td>
+<td>0x0830</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSDSRCPORT</td>
+<td>2097</td>
+<td>0x0831</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSHINDEX</td>
+<td>2099</td>
+<td>0x0833</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSOCK</td>
+<td>2100</td>
+<td>0x0834</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSPISEEN</td>
+<td>2101</td>
+<td>0x0835</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSTSOCK</td>
+<td>2102</td>
+<td>0x0836</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSUSOCK</td>
+<td>2103</td>
+<td>0x0837</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSVCONN</td>
+<td>2104</td>
+<td>0x0838</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSVINDEX</td>
+<td>2105</td>
+<td>0x0839</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSVREAD</td>
+<td>2106</td>
+<td>0x083A</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSVSIZE</td>
+<td>2108</td>
+<td>0x083C</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSVSOCK</td>
+<td>2110</td>
+<td>0x083E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZSVSTATE</td>
+<td>2111</td>
+<td>0x083F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZTFNEW</td>
+<td>2112</td>
+<td>0x0840</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZTFOLD</td>
+<td>2114</td>
+<td>0x0842</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZTFSOCK</td>
+<td>2116</td>
+<td>0x0844</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZTICKSOCK</td>
+<td>2117</td>
+<td>0x0845</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZTSRAW</td>
+<td>2118</td>
+<td>0x0846</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZTSSOCK</td>
+<td>2119</td>
+<td>0x0847</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZTXCHUNK</td>
+<td>2120</td>
+<td>0x0848</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZTXCOUNT</td>
+<td>2122</td>
+<td>0x084A</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZTXFROM</td>
+<td>2124</td>
+<td>0x084C</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZTXJUNK</td>
+<td>2126</td>
+<td>0x084E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZTXPTR</td>
+<td>2127</td>
+<td>0x084F</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZTXSOCK</td>
+<td>2129</td>
+<td>0x0851</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZUSLENGTH</td>
+<td>2130</td>
+<td>0x0852</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZUSPORT</td>
+<td>2132</td>
+<td>0x0854</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZUSREAD</td>
+<td>2134</td>
+<td>0x0856</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZUSSIZE</td>
+<td>2136</td>
+<td>0x0858</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZUSSOCK</td>
+<td>2138</td>
+<td>0x085A</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZUTCOUNT</td>
+<td>2139</td>
+<td>0x085B</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZUTDST</td>
+<td>2141</td>
+<td>0x085D</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZUTIR</td>
+<td>2143</td>
+<td>0x085F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZUTLENGTH</td>
+<td>2144</td>
+<td>0x0860</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZUTSOCK</td>
+<td>2146</td>
+<td>0x0862</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZUTSRC</td>
+<td>2147</td>
+<td>0x0863</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZUTWAIT</td>
+<td>2149</td>
+<td>0x0865</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZW16ADDR</td>
+<td>2150</td>
+<td>0x0866</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZW16BLK</td>
+<td>2152</td>
+<td>0x0868</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZW16DATA</td>
+<td>2153</td>
+<td>0x0869</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZW16JUNK</td>
+<td>2155</td>
+<td>0x086B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZW16SOCK</td>
+<td>2156</td>
+<td>0x086C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZWDSOCK</td>
+<td>2157</td>
+<td>0x086D</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZWDSTATE</td>
+<td>2158</td>
+<td>0x086E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZWRADDR</td>
+<td>2159</td>
+<td>0x086F</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZWRBLK</td>
+<td>2161</td>
+<td>0x0871</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZWRDATA</td>
+<td>2162</td>
+<td>0x0872</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZWRJUNK</td>
+<td>2163</td>
+<td>0x0873</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZWRSOCK</td>
+<td>2164</td>
+<td>0x0874</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_BURST</td>
+<td>2165</td>
+<td>0x0875</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_CHECKALIVE</td>
+<td>2167</td>
+<td>0x0877</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_CHIPVERSION</td>
+<td>2168</td>
+<td>0x0878</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_CONNOF</td>
+<td>2169</td>
+<td>0x0879</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_CURSOCK</td>
+<td>2170</td>
+<td>0x087A</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_HANDLED</td>
+<td>7834</td>
+<td>0x1E9A</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_IDLE</td>
+<td>7830</td>
+<td>0x1E96</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_INIT</td>
+<td>2171</td>
+<td>0x087B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_LASTSTATE</td>
+<td>7826</td>
+<td>0x1E92</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_LINKCOUNT</td>
+<td>2172</td>
+<td>0x087C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_LINKISUP</td>
+<td>2173</td>
+<td>0x087D</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_LINKREGISTER</td>
+<td>2174</td>
+<td>0x087E</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_LOSTCOUNT</td>
+<td>2175</td>
+<td>0x087F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_MASKGATEWAYOK</td>
+<td>2176</td>
+<td>0x0880</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_MODEL</td>
+<td>2177</td>
+<td>0x0881</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_READ</td>
+<td>2179</td>
+<td>0x0883</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_READ16</td>
+<td>2180</td>
+<td>0x0884</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_RXSIZE</td>
+<td>2182</td>
+<td>0x0886</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_SENDING</td>
+<td>7822</td>
+<td>0x1E8E</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_SENDSTART</td>
+<td>7814</td>
+<td>0x1E86</td>
+<td>8</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_SETUPINTACT</td>
+<td>2184</td>
+<td>0x0888</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_SLOTIP1</td>
+<td>2185</td>
+<td>0x0889</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_SLOTIP2</td>
+<td>2186</td>
+<td>0x088A</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_SLOTIP3</td>
+<td>2187</td>
+<td>0x088B</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_SLOTIP4</td>
+<td>2188</td>
+<td>0x088C</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_SPIERRORS</td>
+<td>2189</td>
+<td>0x088D</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_SPIFLAGS</td>
+<td>2191</td>
+<td>0x088F</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_STATUS</td>
+<td>2192</td>
+<td>0x0890</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_STREAMCLOSE</td>
+<td>7810</td>
+<td>0x1E82</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_STREAMING</td>
+<td>7806</td>
+<td>0x1E7E</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_STREAMLENGTH</td>
+<td>7798</td>
+<td>0x1E76</td>
+<td>8</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_STREAMOFFSET</td>
+<td>7790</td>
+<td>0x1E6E</td>
+<td>8</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_TCPSTATE</td>
+<td>2193</td>
+<td>0x0891</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_TXFREE</td>
+<td>2194</td>
+<td>0x0892</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_UDPDST1</td>
+<td>2196</td>
+<td>0x0894</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_UDPDST2</td>
+<td>2197</td>
+<td>0x0895</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_UDPDST3</td>
+<td>2198</td>
+<td>0x0896</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_UDPDST4</td>
+<td>2199</td>
+<td>0x0897</td>
+<td>1</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>WIZ_UDPPORT</td>
+<td>2200</td>
+<td>0x0898</td>
+<td>2</td>
+<td>General RAM</td>
+</tr>
+<tr>
+<td>_HEXPICAS</td>
+<td>7786</td>
+<td>0x1E6A</td>
+<td>4</td>
+<td>General RAM</td>
+</tr>
+</tbody></table>
+</div>
+</details>
+<details><summary><svg class="toggle-icon" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><polygon points="4,2 12,8 4,14"/></svg><h2>Subroutines</h2></summary>
+<div class="table-wrapper">
+<table id="subTable">
+<thead>
+<tr><th onclick="sortTableById('subTable',[1,2],0)">Name</th><th onclick="sortTableById('subTable',[1,2],1)">Code Size (lines)</th><th onclick="sortTableById('subTable',[1,2],2)">Compiled Size (words)</th><th onclick="sortTableById('subTable',[1,2],3)">Outgoing calls</th></tr>
+</thead><tbody>
+<tr><td>Main</td><td>220</td><td>827</td><td>SYSCOMPLESSTHAN16 ×16, MSCTR_INT_HDLR ×1, SERRX_ISR ×1, PPSINIT ×28, SYSREADSTRING ×9, SYSCOMPEQUAL16 ×1, SYSCOMPLESSTHAN32 ×1, Delay_MS ×1, Delay_S ×1, DOCOMMAND ×1, CONSOLE_READ ×1, CONSOLE_AVAILABLE ×1, STACK_TICK ×1, ENC_SERVICE ×1, MILLIS ×2, PRINTHELP ×1, UPDATETIME ×2, SYSLOG_SENDSTART ×1, PRINTNETCONFIG ×2, PRINTIP ×1, STACK_STARTADDRESS ×1, STACK_INIT ×1, SHOWENCSTATUS ×1, WIZ_INIT ×1, HARDWAREPRINTCONFIG ×1, PRINTMACCONST ×1, CONSOLE_PRINT ×9, CONSOLE_CRLF ×9, CONSOLE_INIT ×1, INITSYS ×116</td></tr>
+<tr><td>DOCOMMAND</td><td>90</td><td>410</td><td>SYSREADSTRING ×12, LOOKUP ×3, ARP_SENDGRATUITOUS ×1, STACK_STARTADDRESS ×1, DHCP_RENEW ×1, UPDATETIME ×1, SNTP_PRINTNOW ×1, SYSLOG_END ×1, SYSLOG_NUMBER ×1, SYSLOG_TEXT ×1, SYSLOG_BEGIN ×1, CONSOLE_CRLF ×8, READIP ×1, CONSOLE_PRINT ×8, ICMP_PING ×2, PRINTNETCONFIG ×2, STACK_PRINTSTATS ×1, SHOWENCSTATUS ×1, PRINTHELP ×1</td></tr>
+<tr><td>PRINTHELP</td><td>24</td><td>148</td><td>SYSREADSTRING ×8, CONSOLE_CRLF ×1, CONSOLE_PRINT ×8</td></tr>
+<tr><td>UPDATETIME</td><td>73</td><td>480</td><td>SYSREADSTRING ×18, SYSLOG_END ×2, SYSLOG_NUMBER ×4, SYSLOG_TEXT ×8, SNTP_NOW ×1, SYSLOG_BEGIN ×2, CONSOLE_CRLF ×3, SNTP_PRINTNOW ×1, SNTP_REQUEST ×1, PRINTIP ×1, CONSOLE_NUMBER ×2, DNS_RESOLVE ×1, CONSOLE_PRINT ×9</td></tr>
+<tr><td>LOOKUP</td><td>10</td><td>92</td><td>SYSREADSTRING ×2, CONSOLE_CRLF ×1, CONSOLE_NUMBER ×1, PRINTIP ×1, DNS_RESOLVE ×1, CONSOLE_PRINT ×3</td></tr>
+<tr><td>HTTP_ROUTE</td><td>13</td><td>35</td><td></td></tr>
+<tr><td>HTTP_PAGELENGTH</td><td>15</td><td>39</td><td></td></tr>
+<tr><td>HTTP_PAGEBYTE</td><td>37</td><td>184</td><td>SYSCOMPLESSTHAN16 ×5</td></tr>
+<tr><td>HTTP_PAGETYPE</td><td>4</td><td>12</td><td></td></tr>
+<tr><td>HTTP_UPDATEVALUES</td><td>14</td><td>67</td><td>SYSCOPYSTRING ×2, SYSREADSTRING ×2, VAL ×1, GCBBUILDSTR ×1, GCBBUILDTIMESTR ×1, TAKEVALUES ×2</td></tr>
+<tr><td>TAKEVALUES</td><td>21</td><td>73</td><td>SNTP_NOW ×1, READAD ×4</td></tr>
+<tr><td>HTTP_PAGEVALUE</td><td>97</td><td>333</td><td>FWCHAR ×1, SOLUTIONVALUE ×1</td></tr>
+<tr><td>SOLUTIONVALUE</td><td>62</td><td>227</td><td>SYSDIVSUB16 ×1, FWTWODIGITS ×6, FWCHAR ×2</td></tr>
+<tr><td>FWTWODIGITS</td><td>1</td><td>39</td><td></td></tr>
+<tr><td>FWCHAR</td><td>4</td><td>26</td><td>LEN ×1</td></tr>
+<tr><td>HTTP_ACTION</td><td>7</td><td>24</td><td>FNLSL ×1</td></tr>
+<tr><td>MQTT_BUILDVALUES</td><td>18</td><td>75</td><td>SYSCOMPLESSTHAN16 ×2, MQTT_PUT ×2, MQTT_PUTVALUE ×1, TAKEVALUES ×1</td></tr>
+<tr><td>MQTT_DISCOVERYLENGTH</td><td>1</td><td>7</td><td></td></tr>
+<tr><td>MQTT_DISCOVERYBYTE</td><td>7</td><td>38</td><td>SYSCOMPLESSTHAN16 ×1</td></tr>
+<tr><td>MQTT_COMMAND</td><td>18</td><td>50</td><td>FNLSL ×1</td></tr>
+<tr><td>PRINTNETCONFIG</td><td>23</td><td>184</td><td>SYSREADSTRING ×7, CONSOLE_CRLF ×1, CONSOLE_NUMBER ×1, PRINTIP ×4, CONSOLE_PRINT ×7</td></tr>
+<tr><td>READIP</td><td>38</td><td>191</td><td>SYSMULTSUB16 ×1, SYSCOMPLESSTHAN16 ×1, SYSCOMPLESSTHAN ×2, SYSCOMPEQUAL ×2, CONSOLE_CRLF ×1, PRINTIP ×1, CONSOLE_READ ×1</td></tr>
+<tr><td>PRINTIP</td><td>7</td><td>82</td><td>SYSREADSTRING ×3, CONSOLE_PRINT ×3, CONSOLE_NUMBER ×4</td></tr>
+<tr><td>PRINTMACCONST</td><td>11</td><td>171</td><td>SYSREADSTRING ×5, _HEXPICAS ×6, CONSOLE_PRINT ×11</td></tr>
+<tr><td>PPSINIT</td><td>8</td><td>18</td><td></td></tr>
+<tr><td>HARDWAREPRINTCONFIG</td><td>12</td><td>91</td><td>SYSREADSTRING ×4, CONSOLE_CRLF ×1, CONSOLE_NUMBER ×2, CONSOLE_PRINT ×4</td></tr>
+<tr><td>GCBBUILDSTR</td><td>1</td><td>10</td><td>SYSREADSTRING ×1</td></tr>
+<tr><td>GCBBUILDTIMESTR</td><td>1</td><td>10</td><td>SYSREADSTRING ×1</td></tr>
+<tr><td>STACK_INIT</td><td>70</td><td>174</td><td>SYSLOG_INIT ×1, DNS_INIT ×1, SNTP_INIT ×1, DHCP_INIT ×1, MQTT_INIT ×1, HTTP_INIT ×1, WIZ_SPICLEAR ×1</td></tr>
+<tr><td>STACK_STARTADDRESS</td><td>24</td><td>61</td><td>Delay_MS ×1, WIZ_OPENSERVERS ×1, STACK_SETDNSSERVER ×1, IP_SETSTATIC ×1, DHCP_START ×1, WIZ_LINKISUP ×2</td></tr>
+<tr><td>STACK_SETDNSSERVER</td><td>13</td><td>45</td><td>DNS_SETSERVER ×3</td></tr>
+<tr><td>STACK_TICK</td><td>116</td><td>473</td><td>SYSREADSTRING ×11, SYSCOMPEQUAL ×4, SYSCOMPEQUAL16 ×1, DHCP_TICK ×1, MQTT_TICK ×1, WIZ_WATCHDOG ×3, _HEXPICAS ×1, WIZ_RESETSOCKET ×1, WIZ_COMMAND ×1, SYSLOG_END ×2, SYSLOG_NUMBER ×2, SYSLOG_TEXT ×10, SYSLOG_BEGIN ×2, WIZ_OPENSERVERS ×1, STACK_SETDNSSERVER ×2, IP_SETSTATIC ×2, DHCP_START ×2, WIZ_LINKISUP ×1, WIZ_SETUPAGAIN ×1, CONSOLE_CRLF ×1, CONSOLE_NUMBER ×1, CONSOLE_PRINT ×2, WIZ_SETUPINTACT ×1</td></tr>
+<tr><td>WIZ_SETUPINTACT</td><td>8</td><td>30</td><td>WIZ_READ ×1, WIZ_CHECKALIVE ×1</td></tr>
+<tr><td>WIZ_SETUPAGAIN</td><td>14</td><td>55</td><td>WIZ_RESETSOCKET ×1, WIZ_SETIP ×1, WIZ_SETGATEWAY ×1, WIZ_SETMASK ×1, WIZ_INIT ×1</td></tr>
+<tr><td>WIZ_WATCHDOG</td><td>27</td><td>178</td><td>SYSCOMPLESSTHAN ×1, SYSCOMPEQUAL ×3, WIZ_RESETSOCKET ×1, WIZ_COMMAND ×2, WIZ_CONNOF ×1, WIZ_STATUS ×1</td></tr>
+<tr><td>WIZ_OPENSERVERS</td><td>7</td><td>15</td><td>WIZ_LISTEN ×2</td></tr>
+<tr><td>WIZ_LISTEN</td><td>3</td><td>21</td><td>WIZ_COMMAND ×1, WIZ_OPEN ×1, WIZ_RESETSOCKET ×1</td></tr>
+<tr><td>WIZ_RESETSOCKET</td><td>4</td><td>31</td><td></td></tr>
+<tr><td>ENC_SERVICE</td><td>24</td><td>40</td><td>SYSCOMPEQUAL16 ×1, WIZ_ECHOSERVICE ×1, WIZ_UDPSERVICE ×1, WIZ_SERVICESOCKET ×3</td></tr>
+<tr><td>WIZ_SERVICESOCKET</td><td>67</td><td>293</td><td>SYSCOMPLESSTHAN16 ×4, WIZ_COMMAND ×1, TCP_HANDLEDATA ×1, WIZ_READ ×1, WIZ_RXREAD ×1, WIZ_RXDISCARD ×2, WIZ_RXSIZE ×1, WIZ_PUMP ×2, WIZ_LISTEN ×2, WIZ_RESETSOCKET ×1, WIZ_CONNOF ×1, WIZ_STATUS ×1</td></tr>
+<tr><td>WIZ_CONNOF</td><td>4</td><td>11</td><td></td></tr>
+<tr><td>WIZ_PUMP</td><td>49</td><td>437</td><td>SYSCOMPEQUAL ×1, SYSCOMPLESSTHAN16 ×3, SYSCOMPEQUAL16 ×3, WIZ_TXWRITE ×1, TCP_FILLDATA ×1, WIZ_CONNOF ×1, WIZ_TXFREE ×1, WIZ_COMMAND ×2, WIZ_WRITE ×1, MILLIS ×2, WIZ_READ ×1</td></tr>
+<tr><td>TCP_SENDSTREAM</td><td>7</td><td>62</td><td></td></tr>
+<tr><td>TCP_CLIENTSTATE</td><td>1</td><td>9</td><td>WIZ_TCPSTATE ×1</td></tr>
+<tr><td>TCP_CLIENTBUSY</td><td>1</td><td>4</td><td></td></tr>
+<tr><td>TCP_CLIENTSEND</td><td>3</td><td>17</td><td>WIZ_PUMP ×1, TCP_SENDSTREAM ×1</td></tr>
+<tr><td>TCP_CONNECT</td><td>18</td><td>130</td><td>SYSCOMPLESSTHAN16 ×1, WIZ_COMMAND ×1, WIZ_WRITE16 ×1, WIZ_WRITE ×4, WIZ_OPEN ×1, WIZ_RESETSOCKET ×1, WIZ_TCPSTATE ×1</td></tr>
+<tr><td>TCP_CLIENTCLOSE</td><td>12</td><td>57</td><td>Delay_MS ×1, WIZ_RESETSOCKET ×1, WIZ_COMMAND ×2, WIZ_STATUS ×2</td></tr>
+<tr><td>WIZ_TCPSTATE</td><td>24</td><td>45</td><td>WIZ_STATUS ×1</td></tr>
+<tr><td>TCP_HANDLEDATA</td><td>17</td><td>16</td><td>HTTP_HANDLEDATA ×1, MQTT_HANDLEDATA ×1</td></tr>
+<tr><td>TCP_FILLDATA</td><td>17</td><td>32</td><td>HTTP_FILLDATA ×1, MQTT_FILLDATA ×1</td></tr>
+<tr><td>NET_SETIP</td><td>5</td><td>18</td><td>WIZ_SETIP ×1</td></tr>
+<tr><td>IP_SETMASKGATEWAY</td><td>28</td><td>86</td><td>SYSREADSTRING ×1, WIZ_SETGATEWAY ×1, WIZ_SETMASK ×1, CONSOLE_CRLF ×1, CONSOLE_PRINT ×1, WIZ_MASKGATEWAYOK ×1</td></tr>
+<tr><td>WIZ_MASKGATEWAYOK</td><td>29</td><td>77</td><td></td></tr>
+<tr><td>IP_SETSTATIC</td><td>2</td><td>25</td><td>IP_SETMASKGATEWAY ×1, NET_SETIP ×1</td></tr>
+<tr><td>FRAMEISMYMAC</td><td>6</td><td>164</td><td>SYSCOMPEQUAL ×6</td></tr>
+<tr><td>ARP_SENDGRATUITOUS</td><td>0</td><td>1</td><td></td></tr>
+<tr><td>IP_RESOLVENEXTHOP</td><td>1</td><td>4</td><td></td></tr>
+<tr><td>IP_BUILDHEADERTO</td><td>6</td><td>20</td><td></td></tr>
+<tr><td>IP_BUILDHEADERBROADCAST</td><td>6</td><td>17</td><td></td></tr>
+<tr><td>UDP_SETCHECKSUM</td><td>0</td><td>1</td><td></td></tr>
+<tr><td>ENC_TRANSMIT</td><td>48</td><td>271</td><td>SYSCOMPEQUAL16 ×1, SYSCOMPEQUAL ×2, Delay_MS ×1, WIZ_READ ×1, WIZ_COMMAND ×1, WIZ_TXWRITE ×1, WIZ_WRITE16 ×1, WIZ_WRITE ×5, WIZ_OPEN ×1, WIZ_STATUS ×1</td></tr>
+<tr><td>ARP_RESOLVE</td><td>5</td><td>10</td><td></td></tr>
+<tr><td>UDP_SEND</td><td>14</td><td>112</td><td>ENC_TRANSMIT ×1, IP_BUILDHEADERTO ×1</td></tr>
+<tr><td>WIZ_UDPSERVICE</td><td>32</td><td>215</td><td>SYSCOMPLESSTHAN16 ×4, UDP_HANDLEDATAGRAM ×1, WIZ_RXDISCARD ×1, WIZ_RXREAD ×4, WIZ_RXSIZE ×1, WIZ_STATUS ×1</td></tr>
+<tr><td>UDP_HANDLEDATAGRAM</td><td>29</td><td>75</td><td>SYSCOMPEQUAL16 ×6, SNTP_PROCESSREPLY ×1, DNS_PROCESSREPLY ×1, DHCP_PROCESSREPLY ×1</td></tr>
+<tr><td>WIZ_ECHOSERVICE</td><td>50</td><td>405</td><td>SYSCOMPEQUAL ×2, SYSCOMPEQUAL16 ×1, SYSCOMPLESSTHAN16 ×4, Delay_MS ×1, WIZ_READ ×1, WIZ_COMMAND ×1, WIZ_TXWRITE ×1, WIZ_WRITE16 ×1, WIZ_WRITE ×5, WIZ_RXDISCARD ×1, WIZ_RXREAD ×4, WIZ_RXSIZE ×1, WIZ_OPEN ×1, WIZ_STATUS ×1</td></tr>
+<tr><td>ICMP_PING</td><td>100</td><td>1110</td><td>SYSDIVSUB ×1, SYSREADSTRING ×16, SYSCOMPLESSTHAN16 ×2, SYSCOMPLESSTHAN ×1, SYSCOMPLESSTHAN32 ×2, SYSCOMPEQUAL ×8, ENC_SERVICE ×1, WIZ_RXDISCARD ×1, WIZ_RXREAD ×3, WIZ_RXSIZE ×1, WIZ_READ ×1, WIZ_TXWRITE ×1, WIZ_ICMPCHECKSUM ×1, MILLIS ×4, WIZ_WRITE ×8, WIZ_COMMAND ×4, CONSOLE_CRLF ×4, CONSOLE_NUMBER ×12, CONSOLE_PRINT ×16</td></tr>
+<tr><td>WIZ_ICMPCHECKSUM</td><td>18</td><td>254</td><td>SYSCOMPLESSTHAN16 ×3, SYSCOMPLESSTHAN32 ×1, FNLSR ×1</td></tr>
+<tr><td>SHOWENCSTATUS</td><td>1</td><td>1</td><td>SHOWWIZSTATUS ×1</td></tr>
+<tr><td>STACK_PRINTSTATS</td><td>16</td><td>12</td><td>SHOWWIZSTATUS ×1, SYSLOG_PRINTSTATS ×1, DNS_PRINTSTATS ×1, SNTP_PRINTSTATS ×1, DHCP_PRINTSTATS ×1, HTTP_PRINTSTATS ×1</td></tr>
+<tr><td>WIZ_START</td><td>13</td><td>16</td><td>WIZ5200_HEADER ×1</td></tr>
+<tr><td>WIZ5200_HEADER</td><td>23</td><td>82</td><td>HWSPITRANSFER ×4</td></tr>
+<tr><td>WIZ_BURST</td><td>9</td><td>18</td><td>WIZ5200_BURST ×1</td></tr>
+<tr><td>WIZ5200_BURST</td><td>6</td><td>36</td><td>SYSCOMPLESSTHAN16 ×1</td></tr>
+<tr><td>WIZ_WRITE</td><td>5</td><td>25</td><td>WIZ_SPICHECK ×1, HWSPITRANSFER ×1, WIZ_START ×1</td></tr>
+<tr><td>WIZ_READ</td><td>6</td><td>28</td><td>WIZ_SPICHECK ×1, HWSPITRANSFER ×1, WIZ_START ×1</td></tr>
+<tr><td>WIZ_SPICHECK</td><td>24</td><td>43</td><td></td></tr>
+<tr><td>WIZ_SPICLEAR</td><td>8</td><td>10</td><td></td></tr>
+<tr><td>WIZ_WRITE16</td><td>5</td><td>31</td><td>HWSPITRANSFER ×2, WIZ_START ×1</td></tr>
+<tr><td>WIZ_READ16</td><td>9</td><td>40</td><td>HWSPITRANSFER ×2, WIZ_START ×1</td></tr>
+<tr><td>WIZ_INIT</td><td>61</td><td>234</td><td>SYSREADSTRING ×3, SYSCOMPEQUAL16 ×1, Delay_MS ×2, WIZ_SETIP ×1, WIZ_SETGATEWAY ×1, WIZ_SETMASK ×1, WIZ_WRITE ×6, CONSOLE_CRLF ×1, _HEXPICAS ×1, CONSOLE_PRINT ×4, WIZ_READ ×1, SPIMODE ×1</td></tr>
+<tr><td>WIZ_SETIP</td><td>4</td><td>40</td><td>WIZ_WRITE ×4</td></tr>
+<tr><td>WIZ_SETMASK</td><td>4</td><td>40</td><td>WIZ_WRITE ×4</td></tr>
+<tr><td>WIZ_SETGATEWAY</td><td>4</td><td>40</td><td>WIZ_WRITE ×4</td></tr>
+<tr><td>WIZ_CHECKALIVE</td><td>5</td><td>21</td><td>WIZ_READ ×1</td></tr>
+<tr><td>WIZ_LINKISUP</td><td>24</td><td>24</td><td>SYSCOMPEQUAL ×1, WIZ_LINKREGISTER ×1</td></tr>
+<tr><td>WIZ_LINKREGISTER</td><td>13</td><td>11</td><td>WIZ_READ ×1</td></tr>
+<tr><td>WIZ_COMMAND</td><td>8</td><td>49</td><td>WIZ_READ ×1, WIZ_WRITE ×1</td></tr>
+<tr><td>WIZ_STATUS</td><td>1</td><td>13</td><td>WIZ_READ ×1</td></tr>
+<tr><td>WIZ_OPEN</td><td>5</td><td>55</td><td>WIZ_WRITE16 ×1, WIZ_WRITE ×2, WIZ_COMMAND ×2</td></tr>
+<tr><td>WIZ_RXSIZE</td><td>7</td><td>50</td><td>SYSCOMPEQUAL16 ×1, WIZ_READ16 ×2</td></tr>
+<tr><td>WIZ_TXFREE</td><td>7</td><td>50</td><td>SYSCOMPEQUAL16 ×1, WIZ_READ16 ×2</td></tr>
+<tr><td>WIZ_RXREAD</td><td>17</td><td>134</td><td>SYSCOMPLESSTHAN16 ×2, WIZ_COMMAND ×1, WIZ_WRITE16 ×1, HWSPITRANSFER ×1, WIZ_START ×1, WIZ_BURST ×1, WIZ_READ16 ×1</td></tr>
+<tr><td>WIZ_RXDISCARD</td><td>4</td><td>39</td><td>WIZ_COMMAND ×1, WIZ_WRITE16 ×1, WIZ_READ16 ×1</td></tr>
+<tr><td>WIZ_TXWRITE</td><td>15</td><td>125</td><td>SYSCOMPLESSTHAN16 ×2, WIZ_WRITE16 ×1, HWSPITRANSFER ×1, WIZ_START ×1, WIZ_BURST ×1, WIZ_READ16 ×1</td></tr>
+<tr><td>SHOWWIZSTATUS</td><td>56</td><td>568</td><td>SYSCOPYSTRING ×1, SYSREADSTRING ×19, SYSCOMPEQUAL ×4, WIZ_STATUS ×1, WIZ_LINKREGISTER ×1, WIZ_LINKISUP ×1, WIZ_PRINTIP ×3, CONSOLE_CRLF ×4, WIZ_READ ×1, _HEXPICAS ×5, CONSOLE_NUMBER ×2, CONSOLE_PRINT ×24</td></tr>
+<tr><td>WIZ_PRINTIP</td><td>7</td><td>51</td><td>SYSREADSTRING ×1, CONSOLE_PRINT ×1, WIZ_READ ×1, CONSOLE_NUMBER ×1</td></tr>
+<tr><td>MSCTR_INT_HDLR</td><td>8</td><td>13</td><td></td></tr>
+<tr><td>INIT_MSCTR_INT</td><td>181</td><td>22</td><td>INITTIMER0 ×1, MILLIS ×1</td></tr>
+<tr><td>MILLIS</td><td>4</td><td>19</td><td></td></tr>
+<tr><td>CONSOLE_INIT</td><td>11</td><td>2</td><td>SERRX_INIT ×1</td></tr>
+<tr><td>CONSOLE_PRINT</td><td>9</td><td>8</td><td>HSERPRINT ×1</td></tr>
+<tr><td>CONSOLE_NUMBER</td><td>19</td><td>12</td><td>HSERPRINT ×1</td></tr>
+<tr><td>CONSOLE_CRLF</td><td>4</td><td>18</td><td>CONSOLE_CHAR ×2</td></tr>
+<tr><td>CONSOLE_CHAR</td><td>13</td><td>4</td><td>HSERSEND ×1</td></tr>
+<tr><td>CONSOLE_AVAILABLE</td><td>10</td><td>5</td><td>SERRX_AVAILABLE ×1</td></tr>
+<tr><td>CONSOLE_READ</td><td>11</td><td>5</td><td>SERRX_READ ×1</td></tr>
+<tr><td>HTTP_INIT</td><td>7</td><td>12</td><td></td></tr>
+<tr><td>HTTP_HANDLEDATA</td><td>75</td><td>431</td><td>SYSMULTSUB16 ×1, SYSCOMPLESSTHAN ×2, SYSCOMPEQUAL ×4, SYSCOMPLESSTHAN16 ×5, HTTP_ACTION ×1, TCP_SENDSTREAM ×4, HTTP_PAGEBYTE ×1, HTTP_PAGELENGTH ×1, HTTP_UPDATEVALUES ×1, HTTP_PAGETYPE ×1, HTTP_ROUTE ×1</td></tr>
+<tr><td>HTTP_FILLDATA</td><td>59</td><td>417</td><td>SYSDIVSUB ×4, SYSCOMPLESSTHAN16 ×11, HTTP_PAGEVALUE ×1, HTTP_PAGEBYTE ×1, HTTP_PAGELENGTH ×1, HTTP_EMIT ×9</td></tr>
+<tr><td>HTTP_EMIT</td><td>7</td><td>43</td><td>SYSCOMPLESSTHAN16 ×2</td></tr>
+<tr><td>HTTP_PRINTSTATS</td><td>7</td><td>82</td><td>SYSREADSTRING ×3, CONSOLE_CRLF ×1, CONSOLE_NUMBER ×3, CONSOLE_PRINT ×3</td></tr>
+<tr><td>MQTT_INIT</td><td>9</td><td>15</td><td></td></tr>
+<tr><td>MQTT_TICK</td><td>66</td><td>163</td><td>SYSREADSTRING ×1, SYSCOMPLESSTHAN ×1, MQTT_SENDPING ×1, MQTT_SENDVALUES ×1, MQTT_SENDONLINE ×1, MQTT_SENDDISCOVERY ×1, TCP_CLIENTBUSY ×4, TCP_CLIENTCLOSE ×1, MQTT_SENDCONNECT ×1, TCP_CONNECT ×1, CONSOLE_CRLF ×1, CONSOLE_PRINT ×1, TCP_CLIENTSTATE ×1</td></tr>
+<tr><td>MQTT_SENDCONNECT</td><td>17</td><td>140</td><td>SYSREADSTRING ×5, MQTT_SEND ×1, MQTT_PUTSTRING ×5, MQTT_PUT ×10, MQTT_BEGIN ×1</td></tr>
+<tr><td>MQTT_SENDSUBSCRIBE</td><td>6</td><td>37</td><td>SYSREADSTRING ×1, MQTT_SEND ×1, MQTT_PUTSTRING ×1, MQTT_PUT ×3, MQTT_BEGIN ×1</td></tr>
+<tr><td>MQTT_SENDVALUES</td><td>4</td><td>26</td><td>SYSREADSTRING ×1, MQTT_SEND ×1, MQTT_BUILDVALUES ×1, MQTT_PUTSTRING ×1, MQTT_BEGIN ×1</td></tr>
+<tr><td>MQTT_SENDDISCOVERY</td><td>21</td><td>153</td><td>SYSDIVSUB16 ×1, SYSREADSTRING ×1, SYSCOMPLESSTHAN16 ×1, TCP_CLIENTSEND ×1, MQTT_PUT ×7, LEN ×3, MQTT_DISCOVERYLENGTH ×1</td></tr>
+<tr><td>MQTT_SENDONLINE</td><td>9</td><td>54</td><td>SYSREADSTRING ×1, MQTT_SEND ×1, MQTT_PUT ×6, MQTT_PUTSTRING ×1, MQTT_BEGIN ×1</td></tr>
+<tr><td>MQTT_SENDPING</td><td>2</td><td>7</td><td>MQTT_SEND ×1, MQTT_BEGIN ×1</td></tr>
+<tr><td>MQTT_BEGIN</td><td>4</td><td>12</td><td>MQTT_PUT ×2</td></tr>
+<tr><td>MQTT_PUT</td><td>4</td><td>16</td><td></td></tr>
+<tr><td>MQTT_PUTSTRING</td><td>6</td><td>45</td><td>LEN ×2, MQTT_PUT ×3</td></tr>
+<tr><td>MQTT_PUTVALUE</td><td>11</td><td>68</td><td>SYSDIVSUB ×4, MQTT_PUT ×5</td></tr>
+<tr><td>MQTT_SEND</td><td>3</td><td>16</td><td>TCP_CLIENTSEND ×1</td></tr>
+<tr><td>MQTT_FILLDATA</td><td>12</td><td>138</td><td>SYSCOMPLESSTHAN16 ×3, MQTT_DISCOVERYBYTE ×1</td></tr>
+<tr><td>MQTT_HANDLEDATA</td><td>46</td><td>247</td><td>SYSREADSTRING ×2, SYSCOMPLESSTHAN16 ×2, MQTT_RECEIVEPUBLISH ×1, TCP_CLIENTCLOSE ×1, CONSOLE_CRLF ×2, CONSOLE_NUMBER ×1, CONSOLE_PRINT ×2, MQTT_SENDSUBSCRIBE ×1</td></tr>
+<tr><td>MQTT_RECEIVEPUBLISH</td><td>40</td><td>306</td><td>SYSREADSTRING ×1, SYSCOMPEQUAL16 ×1, SYSCOMPLESSTHAN16 ×4, MQTT_COMMAND ×1, LEN ×2</td></tr>
+<tr><td>DHCP_INIT</td><td>19</td><td>41</td><td></td></tr>
+<tr><td>DHCP_START</td><td>36</td><td>177</td><td>SYSCOMPEQUAL ×6, DHCP_BIND ×1, DHCP_WAITFOR ×2, DHCP_SENDMESSAGE ×2, MILLIS ×1, IP_SETMASKGATEWAY ×1, NET_SETIP ×1</td></tr>
+<tr><td>DHCP_BIND</td><td>16</td><td>79</td><td>SYSCOMPEQUAL32 ×1, IP_SETMASKGATEWAY ×1, NET_SETIP ×1</td></tr>
+<tr><td>DHCP_RENEW</td><td>13</td><td>36</td><td>DHCP_BIND ×1, DHCP_WAITFOR ×1, DHCP_SENDMESSAGE ×1</td></tr>
+<tr><td>DHCP_TICK</td><td>24</td><td>127</td><td>SYSDIVSUB32 ×1, SYSCOMPLESSTHAN32 ×2, DHCP_RENEW ×1, IP_SETMASKGATEWAY ×1, NET_SETIP ×1</td></tr>
+<tr><td>DHCP_WAITFOR</td><td>24</td><td>88</td><td>SYSCOMPLESSTHAN32 ×1, ENC_SERVICE ×1, MILLIS ×2</td></tr>
+<tr><td>DHCP_SENDMESSAGE</td><td>90</td><td>553</td><td>SYSREADSTRING ×1, SYSCOMPEQUAL ×2, SYSCOMPLESSTHAN16 ×1, ENC_TRANSMIT ×1, UDP_SETCHECKSUM ×1, IP_BUILDHEADERBROADCAST ×1, IP_BUILDHEADERTO ×1, DHCP_PUTHOSTNAME ×1, DHCP_PUTBYTE ×32, IP_RESOLVENEXTHOP ×1</td></tr>
+<tr><td>DHCP_PUTBYTE</td><td>4</td><td>24</td><td>SYSCOMPLESSTHAN16 ×1</td></tr>
+<tr><td>DHCP_PUTHOSTNAME</td><td>6</td><td>43</td><td>LEN ×2, DHCP_PUTBYTE ×3</td></tr>
+<tr><td>DHCP_PROCESSREPLY</td><td>118</td><td>803</td><td>SYSCOMPEQUAL ×9, SYSCOMPLESSTHAN16 ×5, FRAMEISMYMAC ×1</td></tr>
+<tr><td>DHCP_PRINTSTATS</td><td>15</td><td>171</td><td>SYSREADSTRING ×7, CONSOLE_CRLF ×1, CONSOLE_NUMBER ×7, CONSOLE_PRINT ×7</td></tr>
+<tr><td>SNTP_INIT</td><td>16</td><td>34</td><td>SNTP_SETSERVER ×1</td></tr>
+<tr><td>SNTP_SETSERVER</td><td>4</td><td>9</td><td></td></tr>
+<tr><td>SNTP_REQUEST</td><td>53</td><td>323</td><td>SYSCOMPLESSTHAN ×1, SYSCOMPLESSTHAN32 ×1, SYSCOMPEQUAL ×1, ENC_SERVICE ×1, MILLIS ×2, ENC_TRANSMIT ×1, UDP_SETCHECKSUM ×1, IP_BUILDHEADERTO ×1, IP_RESOLVENEXTHOP ×1</td></tr>
+<tr><td>SNTP_PROCESSREPLY</td><td>46</td><td>302</td><td>SYSCOMPLESSTHAN ×1, SYSCOMPEQUAL ×7, SYSCOMPLESSTHAN16 ×1, MILLIS ×1, SNTP_STEPOK ×1</td></tr>
+<tr><td>SNTP_STEPOK</td><td>27</td><td>204</td><td>SYSDIVSUB32 ×2, SYSCOMPLESSTHAN32 ×2, SNTP_STEPDIFFERENCE ×2, MILLIS ×3</td></tr>
+<tr><td>SNTP_STEPDIFFERENCE</td><td>5</td><td>49</td><td>SYSCOMPLESSTHAN32 ×1</td></tr>
+<tr><td>SNTP_NOW</td><td>35</td><td>321</td><td>SYSMULTSUB32 ×2, SYSDIVSUB32 ×4, SYSCOMPLESSTHAN32 ×2, SNTP_DAYSINMONTH ×1, SNTP_ISLEAP ×1, MILLIS ×1</td></tr>
+<tr><td>SNTP_ISLEAP</td><td>7</td><td>86</td><td>SYSCOMPEQUAL16 ×3, SYSDIVSUB16 ×3</td></tr>
+<tr><td>SNTP_DAYSINMONTH</td><td>11</td><td>49</td><td>SNTP_ISLEAP ×1</td></tr>
+<tr><td>SNTP_PRINTNOW</td><td>17</td><td>157</td><td>SYSREADSTRING ×7, SNTP_PRINTTWO ×5, CONSOLE_NUMBER ×1, SNTP_NOW ×1, CONSOLE_PRINT ×7</td></tr>
+<tr><td>SNTP_PRINTTWO</td><td>4</td><td>32</td><td>SYSREADSTRING ×1, CONSOLE_NUMBER ×1, CONSOLE_PRINT ×1</td></tr>
+<tr><td>SNTP_PRINTSTATS</td><td>17</td><td>185</td><td>SYSREADSTRING ×7, CONSOLE_CRLF ×1, CONSOLE_NUMBER ×7, CONSOLE_PRINT ×7</td></tr>
+<tr><td>DNS_INIT</td><td>12</td><td>29</td><td>DNS_SETSERVER ×1</td></tr>
+<tr><td>DNS_SETSERVER</td><td>4</td><td>9</td><td></td></tr>
+<tr><td>DNS_RESOLVE</td><td>32</td><td>118</td><td>SYSCOMPLESSTHAN32 ×1, SYSCOMPEQUAL ×1, ENC_SERVICE ×1, MILLIS ×2, DNS_SENDQUERY ×1</td></tr>
+<tr><td>DNS_SENDQUERY</td><td>68</td><td>424</td><td>SYSCOMPLESSTHAN ×1, ENC_TRANSMIT ×1, UDP_SETCHECKSUM ×1, IP_BUILDHEADERTO ×1, LEN ×1, MILLIS ×1, IP_RESOLVENEXTHOP ×1</td></tr>
+<tr><td>DNS_PROCESSREPLY</td><td>81</td><td>607</td><td>SYSCOMPEQUAL16 ×3, SYSCOMPEQUAL ×9, SYSCOMPLESSTHAN16 ×4, DNS_SKIPNAME ×2, DNS_FINISH ×4, DNS_COUNTBAD ×9</td></tr>
+<tr><td>DNS_SKIPNAME</td><td>21</td><td>98</td><td>SYSCOMPEQUAL ×1, SYSCOMPLESSTHAN16 ×2</td></tr>
+<tr><td>DNS_FINISH</td><td>13</td><td>32</td><td></td></tr>
+<tr><td>DNS_COUNTBAD</td><td>3</td><td>6</td><td></td></tr>
+<tr><td>DNS_PRINTSTATS</td><td>13</td><td>160</td><td>SYSREADSTRING ×6, CONSOLE_CRLF ×1, CONSOLE_NUMBER ×6, CONSOLE_PRINT ×6</td></tr>
+<tr><td>SYSLOG_INIT</td><td>63</td><td>42</td><td></td></tr>
+<tr><td>SYSLOG_BEGIN</td><td>15</td><td>110</td><td>SYSREADSTRING ×4, SYSLOG_NUMBER ×1, SYSLOG_TEXT ×4, ARP_RESOLVE ×1</td></tr>
+<tr><td>SYSLOG_TEXT</td><td>7</td><td>58</td><td>SYSCOMPLESSTHAN16 ×1, LEN ×1</td></tr>
+<tr><td>SYSLOG_NUMBER</td><td>16</td><td>114</td><td>SYSMULTSUB16 ×1, SYSDIVSUB16 ×2, SYSCOMPEQUAL16 ×1, SYSCOMPEQUAL ×2, SYSCOMPLESSTHAN16 ×2</td></tr>
+<tr><td>SYSLOG_HEX</td><td>5</td><td>14</td><td>SYSDIVSUB ×1, SYSLOG_HEXDIGIT ×2</td></tr>
+<tr><td>SYSLOG_HEXDIGIT</td><td>7</td><td>34</td><td>SYSCOMPLESSTHAN16 ×1</td></tr>
+<tr><td>SYSLOG_BUILT</td><td>8</td><td>49</td><td>SYSCOMPLESSTHAN16 ×1</td></tr>
+<tr><td>SYSLOG_SENDSTART</td><td>77</td><td>681</td><td>SYSDIVSUB16 ×2, SYSCOPYSTRING ×1, SYSREADSTRING ×31, SYSCOMPLESSTHAN16 ×1, SYSLOG_END ×1, SYSLOG_NUMBER ×7, SYSLOG_HEX ×6, SYSLOG_BUILT ×3, GCBBUILDTIMESTR ×1, GCBBUILDSTR ×1, SYSLOG_TEXT ×32, SYSLOG_BEGIN ×1</td></tr>
+<tr><td>SYSLOG_END</td><td>5</td><td>31</td><td>UDP_SEND ×1</td></tr>
+<tr><td>SYSLOG_PRINTSTATS</td><td>5</td><td>54</td><td>SYSREADSTRING ×2, CONSOLE_CRLF ×1, CONSOLE_NUMBER ×2, CONSOLE_PRINT ×2</td></tr>
+<tr><td>SERRX_INIT</td><td>8</td><td>8</td><td></td></tr>
+<tr><td>SERRX_ISR</td><td>33</td><td>55</td><td>SYSCOMPEQUAL16 ×1</td></tr>
+<tr><td>SERRX_AVAILABLE</td><td>4</td><td>21</td><td>SYSCOMPEQUAL16 ×1</td></tr>
+<tr><td>SERRX_READ</td><td>6</td><td>48</td><td>SYSCOMPEQUAL16 ×1</td></tr>
+<tr><td>_HEXPICAS</td><td>15</td><td>38</td><td></td></tr>
+<tr><td>READAD</td><td>74</td><td>284</td><td>Delay_10US ×1</td></tr>
+<tr><td>FNLSR</td><td>5</td><td>23</td><td></td></tr>
+<tr><td>FNLSL</td><td>5</td><td>14</td><td></td></tr>
+<tr><td>INITTIMER0</td><td>22</td><td>25</td><td></td></tr>
+<tr><td>INITSYS</td><td>1223</td><td>29</td><td></td></tr>
+<tr><td>SYSCOPYSTRING</td><td>213</td><td>16</td><td></td></tr>
+<tr><td>SYSREADSTRING</td><td>206</td><td>19</td><td></td></tr>
+<tr><td>SYSMULTSUB16</td><td>73</td><td>17</td><td></td></tr>
+<tr><td>SYSMULTSUB32</td><td>43</td><td>68</td><td>SYSCOMPLESSTHAN32 ×1</td></tr>
+<tr><td>SYSDIVSUB</td><td>48</td><td>20</td><td></td></tr>
+<tr><td>SYSDIVSUB16</td><td>38</td><td>52</td><td>SYSCOMPEQUAL16 ×1</td></tr>
+<tr><td>SYSDIVSUB32</td><td>40</td><td>94</td><td>SYSCOMPEQUAL32 ×1</td></tr>
+<tr><td>SYSCOMPEQUAL</td><td>20</td><td>5</td><td></td></tr>
+<tr><td>SYSCOMPEQUAL16</td><td>34</td><td>9</td><td></td></tr>
+<tr><td>SYSCOMPEQUAL32</td><td>52</td><td>15</td><td></td></tr>
+<tr><td>SYSCOMPLESSTHAN</td><td>23</td><td>5</td><td></td></tr>
+<tr><td>SYSCOMPLESSTHAN16</td><td>38</td><td>14</td><td></td></tr>
+<tr><td>SYSCOMPLESSTHAN32</td><td>63</td><td>22</td><td></td></tr>
+<tr><td>SPIMODE</td><td>230</td><td>71</td><td></td></tr>
+<tr><td>HWSPITRANSFER</td><td>83</td><td>9</td><td></td></tr>
+<tr><td>LEN</td><td>1</td><td>7</td><td></td></tr>
+<tr><td>VAL</td><td>17</td><td>81</td><td>SYSMULTSUB16 ×1, SYSCOMPEQUAL ×1</td></tr>
+<tr><td>INITUSART</td><td>399</td><td>12</td><td></td></tr>
+<tr><td>HSERSEND</td><td>77</td><td>9</td><td>Delay_MS ×1</td></tr>
+<tr><td>HSERSEND</td><td>366</td><td>9</td><td>Delay_MS ×1</td></tr>
+<tr><td>HSERPRINT</td><td>42</td><td>37</td><td>HSERSEND ×1</td></tr>
+<tr><td>HSERPRINT</td><td>17</td><td>80</td><td>SYSDIVSUB32 ×1, SYSCOMPEQUAL32 ×1, HSERSEND ×1</td></tr>
+<tr><td>Delay_10US</td><td>0</td><td>7</td><td></td></tr>
+<tr><td>Delay_MS</td><td>0</td><td>14</td><td></td></tr>
+<tr><td>Delay_S</td><td>0</td><td>8</td><td>Delay_MS ×1</td></tr>
+<tr><td>SysStringTables</td><td>0</td><td>795</td><td></td></tr>
+<tr><td>PAGEHOME1</td><td>0</td><td>1036</td><td></td></tr>
+<tr><td>PAGEHOME1_H</td><td>0</td><td>25</td><td></td></tr>
+<tr><td>PAGEHOME2</td><td>0</td><td>813</td><td></td></tr>
+<tr><td>PAGEHOME2_H</td><td>0</td><td>25</td><td></td></tr>
+<tr><td>PAGECONFIG1</td><td>0</td><td>1034</td><td></td></tr>
+<tr><td>PAGECONFIG1_H</td><td>0</td><td>25</td><td></td></tr>
+<tr><td>PAGECONFIG2</td><td>0</td><td>1033</td><td></td></tr>
+<tr><td>PAGECONFIG2_H</td><td>0</td><td>25</td><td></td></tr>
+<tr><td>PAGECONFIG3</td><td>0</td><td>59</td><td></td></tr>
+<tr><td>PAGESOLUTION1</td><td>0</td><td>1035</td><td></td></tr>
+<tr><td>PAGESOLUTION1_H</td><td>0</td><td>25</td><td></td></tr>
+<tr><td>PAGESOLUTION2</td><td>0</td><td>1032</td><td></td></tr>
+<tr><td>PAGESOLUTION2_H</td><td>0</td><td>25</td><td></td></tr>
+<tr><td>PAGESOLUTION3</td><td>0</td><td>108</td><td></td></tr>
+<tr><td>PAGEVALUES</td><td>0</td><td>54</td><td></td></tr>
+<tr><td>HADISCOVERY1</td><td>0</td><td>992</td><td></td></tr>
+<tr><td>HADISCOVERY1_H</td><td>0</td><td>25</td><td></td></tr>
+<tr><td>HADISCOVERY2</td><td>0</td><td>533</td><td></td></tr>
+<tr><td>HADISCOVERY2_H</td><td>0</td><td>25</td><td></td></tr>
+<tr><td>HTTP_HEADER200</td><td>0</td><td>49</td><td></td></tr>
+<tr><td>HTTP_HEADERJSON</td><td>0</td><td>65</td><td></td></tr>
+<tr><td>HTTP_HEADER302</td><td>0</td><td>45</td><td></td></tr>
+<tr><td>HTTP_HEADER404</td><td>0</td><td>40</td><td></td></tr>
+<tr><td>INTERRUPT</td><td>0</td><td>54</td><td></td></tr>
+</tbody></table>
+</div>
+</details>
+</body>
+</html>

@@ -52,7 +52,7 @@
 
 // ----- Hardware: chip, supply, pins, serial port, Ethernet driver
 
-    #option IncludePath "..\libraries;..\hardware\18F97J60"
+    #option IncludePath "..\..\libraries;..\hardware\18F97J60"
     // Serial speed: the serial console
     #define USART_BAUD_RATE 115200
     // Chip and clock: 25 MHz, straight from the crystal (#Chip and #Config are not conditional, so the program sets them)
@@ -223,7 +223,7 @@
         End
     End If
     #if STACK_CONSOLE <> 0
-        ShowENCStatus
+        NET_ShowStatus
     #endif
 
     Stack_Init
@@ -270,7 +270,7 @@
 
     LastSecond = Millis()
     Do Forever
-        ENC_Service
+        NET_Service
         #if STACK_SERIAL_UDP = 1
             SerUdp_Service
         #endif
@@ -357,7 +357,7 @@ Sub DoCommand(In CommandChar)
             End If
             CONSOLE_CRLF
         Case "d"
-            ShowENCStatus
+            NET_ShowStatus
         #if STACK_STATS = 1
         Case "p"
             Stack_PrintStats
@@ -522,7 +522,7 @@ End Sub
 #endif
 #endif
 
-// ----- Web site: the functions ENC28J60_HTTP.h calls
+// ----- Web site: the functions NET_HTTP.h calls
 
 Function HTTP_Route(In PathChar) As Byte
     // "/" dashboard, "/c" configuration, "/s" solution (firmware, time), "/v" values; anything else 404
@@ -792,10 +792,10 @@ Sub HTTP_Action(In ActionNo)
     BOARD_LEDS = BOARD_LEDS Xor ActionMask
 End Sub
 
-// ----- MQTT: the functions ENC28J60_MQTT.h calls
+// ----- MQTT: the functions NET_MQTT.h calls
 
 Sub MQTT_BuildValues
-    // The payload for enc28j60/values: the first five values of /v (PageValues.h), each 0 replaced by a value, then }.
+    // The payload for MQTT_TOPIC_VALUES: the first five values of /v (PageValues.h), each 0 replaced by a value, then }.
     // Not all twelve: the message must fit MQTT_TX_SIZE (100 bytes) - with the time values it was cut short
     Dim JsonIndex, JsonLength As Word
     Dim JsonByte, JsonValueNo As Byte
@@ -834,7 +834,7 @@ Function MQTT_DiscoveryByte(In DiscoveryIndex As Word) As Byte
 End Function
 
 Sub MQTT_Command(In CommandPin, In CommandSet)
-    // enc28j60-6/led/<CommandPin>: set, clear or toggle LED0-LED7, as the web Toggle buttons do
+    // <MQTT_COMMAND_PREFIX><CommandPin>: set, clear or toggle LED0-LED7, as the web Toggle buttons do
     Dim CommandMask As Byte
     If CommandPin < 48 Then Exit Sub
     If CommandPin > 55 Then Exit Sub

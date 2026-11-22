@@ -1,0 +1,119 @@
+//------------------------------------------------------------------------------------------------------------------------------
+// Tutorial step 1 - the server works
+//
+// No page and none of the seven web routines: the library's defaults answer every page address (/, /x ...) with
+// a built-in page: the heading OK, with "GCBASIC web server - no page defined" on the line below. Browse to the
+// board: when you see OK, the board, the network and the web server all work. Only then write a page (step 2).
+// Only TCP and the web server are in: no serial output (STACK_CONSOLE 0), no ping, DHCP, MQTT,
+// SNTP or syslog.
+//
+// Lines marked // MANDATED cannot be left out: without them the program does not compile, or the board does not
+// answer on the network. Everything else is a choice.
+//
+// Board: a PIC18F27Q43 with an ESP8266 (D1 mini, ESP-AT) for Wi-Fi. The router gives it an address (DHCP), e.g. http://192.168.0.143/
+// Hardware (hardware\18F27Q43_ESP): hardwareconfig.h - the PIC18F27Q43 board, its pins and the ESP driver
+// Libraries (libraries): ESP_Stack.h, which includes the rest as switched
+//------------------------------------------------------------------------------------------------------------------------------
+
+    // Not mandated, but recommended: every variable must be declared with Dim, so a mistyped name is an error
+    #option explicit
+
+// ----- Hardware: chip, clock, board, ESP driver
+
+    //! MANDATED: where the libraries and the board file are. Without it every #include <...> below fails
+    #option IncludePath "..\..\libraries;..\hardware\18F27Q43_ESP"
+
+    //! MANDATED: the speed of the PIC to ESP serial link once start-up is done. The ESP always starts at 115200 and the PIC
+    //! then changes both ends (AT+UART_CUR): 115200 (no change), 460800 (about twice as fast) or 921600
+    #define ESP_BAUD 460800
+
+    //! MANDATED: the board - the chip (PIC18F27Q43 at 64 MHz, internal oscillator: all timing, millis and the UART speeds
+    //! depend on it), the pins, the UART to the ESP, the ESP's reset pin, and the ESP driver (ESP_Init, NET_Service)
+    #include <hardwareconfig.h>
+
+// ----- Stack modules: 1 = in the program, 0 = not in the program at all
+
+    //! MANDATED: all 14 switches. The stack has no defaults: its #script checks each one, and a missing switch gives a
+    //! warning (and counts as 0). Set the modules you do not need to 0 - do not delete the line
+    #define STACK_ICMP       0       // answer ping (the ESP does)
+    #define STACK_PING       0       // ping other hosts
+    #define STACK_UDP        0       // UDP
+    #define STACK_UDP_ECHO   0       // UDP echo is not possible with ESP-AT: must be 0
+    #define STACK_SYSLOG     0       // syslog messages
+    #define STACK_SNTP       0       // time from a time server
+    #define STACK_DNS        0       // DNS resolver
+    #define STACK_DHCP       0       // the ESP does DHCP itself: must be 0
+    #define STACK_TCP        1       // TCP connections (the web server needs it)
+    #define STACK_HTTP       1       // web server on port 80
+    #define STACK_MQTT       0       // MQTT client
+    #define STACK_STATS      0       // statistics counters
+    #define STACK_CONSOLE    0       // 0 headless, 1 serial console (UART1); 2 is not possible
+    #define STACK_SERIAL_UDP 0       // not possible with ESP-AT: must be 0
+
+// ----- Network
+
+    // The Wi-Fi network: the ESP keeps the network it was given (by a program before this one, or AT+CWJAP). If it already
+    // joins your router there is nothing to do. To have this program join a network, remove the // from the two lines below
+    // and type your network name and password. They are sent to the ESP, never printed. (A name or password with a
+    // backslash does not compile.)
+    // #define WIFI_SSID "network"
+    // #define WIFI_PASSWORD "password"
+
+    // The board has no address or MAC to set: the ESP asks the router's DHCP, and the router's list of devices shows it as
+    // PICandESPWebserver-11 (ESP_HOSTNAME in the board file)
+
+    //! MANDATED: the size of the buffer the stack builds each piece of a reply in. The libraries put the data at byte 54 of it
+    //! (where the Ethernet, IP and TCP headers would go: the ESP makes its own, so those 54 bytes stay unused), so a piece
+    //! holds ETH_BUFFER_SIZE - 54 bytes. 1100 gives pieces of up to 1024 bytes, the most the stack sends at once. The
+    //! default is 64: pieces of 10 bytes, so every page would go out 10 bytes at a time, one AT+CIPSEND each, and a
+    //! web request is read in pieces of that size too
+    #define ETH_BUFFER_SIZE 1100
+
+    //! MANDATED: the stack itself; it includes the other libraries as the switches say
+    #include <ESP_Stack.h>
+
+// ----- Variables
+
+    Dim LastSecond, TimeNow As Long
+    //! MANDATED: Stack_StartAddress and Stack_Tick are functions: their results go into TickResult (this program does not look at them)
+    Dim TickResult As Byte
+
+// ----- Main program
+
+    //! MANDATED: reset the ESP, set it up (AT commands, serial speed, Wi-Fi mode) and check that it answers. If it returns
+    //! False nothing else can work, so the program stops here
+    //! ESP_Init is a function that returns True or False
+    If ESP_Init() = False Then
+        wait 100 ms
+        End
+    End If
+
+    //! MANDATED: RAM is not cleared at reset - every module (TCP, HTTP, the ESP links) gets its start state here, before
+    //! anything is used
+    //! Call Stack_Init to initialise the full stack you defined
+    Stack_Init
+
+    //! MANDATED: wait for the Wi-Fi (up to 30 s) and take the address the ESP got from the router's DHCP. Without it the
+    //! board's IP address is 0.0.0.0: the board would answer nothing and no browser could reach it
+    TickResult = Stack_StartAddress()
+
+    LastSecond = Millis()
+    Do Forever
+        //! MANDATED: call it all the time - it reads what the ESP reports and answers each web request. When it is
+        //! not called, no client (typically a web browser) gets a response
+        //! NET_Service is the routine that services everything
+        NET_Service
+
+        //! MANDATED: Stack_Tick (a stack function) once a second - TCP time-outs and resends, Wi-Fi up and down, a restart of
+        //! the ESP. Without it a lost TCP segment is never sent again and a dead connection blocks new ones
+        TimeNow = Millis()
+        If TimeNow - LastSecond >= 1000 Then
+            LastSecond = LastSecond + 1000
+            TickResult = Stack_Tick()
+        End If
+    Loop
+
+// ----- Web site
+//
+// No page and no routines: the library's defaults (the seven routines at the end of NET_HTTP.h) answer every
+// page address with its built-in OK page. Step 2 adds a page and the seven routines, which replace the defaults

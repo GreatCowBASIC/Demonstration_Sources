@@ -30,7 +30,7 @@
 // How the table below makes that line
 //   Each number in the table is one character of the reply, as its ASCII code:
 //       123 = {    34 = "    58 = :    44 = ,    125 = }    97 = a    98 = b    113 = q    112 = p    100 = d
-//   A 0 is not sent as a character: the web server (ENC28J60_HTTP.h) replaces each 0 with the next value from
+//   A 0 is not sent as a character: the web server (NET_HTTP.h) replaces each 0 with the next value from
 //   HTTP_PageValue, written as three characters ("  1", " 18", "254"). The twelve 0s are values 1 to 12, in order.
 //
 // Why a table of numbers and not an .htm page like the others
