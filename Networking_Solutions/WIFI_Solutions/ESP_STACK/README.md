@@ -17,23 +17,35 @@ ID, topics and Home Assistant device).
 | `..\..\libraries\ESP_Driver.h` | UART2, receive ring, AT command layer, line parser, links, UDP and ping helpers, status |
 | `..\..\libraries\ESP_Stack.h` | the stack: `Stack_Init`, `Stack_StartAddress`, `Stack_Tick`, `NET_Service`, the TCP and UDP shims |
 | `..\hardware\18F27Q43_ESP\hardwareconfig.h` | chip, configuration, PPS, device names (`ESP_HOSTNAME`, and `DHCP_HOSTNAME` for the syslog tag), includes the driver |
+| `..\hardware\18F27Q43_ESP\wificredentials.h` | the Wi-Fi network to join: `WIFI_SSID` and `WIFI_PASSWORD`, or nothing (the network stored in the ESP) |
+| `..\hardware\18F27Q43_ESP\mqttcredentials.h` | the MQTT login for Home Assistant: `MQTT_USER` and `MQTT_PASSWORD` (both required; keep your values out of the repository, see its header) |
 | `..\hardware\18F27Q43_ESP\HADiscovery.json` | Home Assistant discovery (AN0, AN1, switches RA2-RA7) |
 | `PageHome.htm` `PageConfig.htm` `PageSolution.htm` `PageValues.h` | the web pages (from 022, text changed for this board) |
-| `ESP_AT.gcb` (board test, in the development archive, not in this folder) | step 1 board test: console and ESP pass-through (type AT commands) |
+| `configuration_tool\` | `ESP_AT_ConfigTool_18F27Q43.gcb` (console and ESP pass-through: type AT commands), `FLASH_ESP_AT.cmd` (put the ESP-AT firmware back), `ESP_DIAG.cmd` (find out why the ESP does not answer); see its README |
+| `ESP_STACK_Wiring.html` | the wiring: PC, USB-TTL adapter, PIC and D1 mini, pin by pin, the speeds and what runs over each link (open in a browser) |
 | `ESP_TCPIP_Layers.html` | the TCP/IP layers and where this solution sits: what the PIC does, what the ESP does, the AT-command link (open in a browser) |
 
 ## Hardware
 
 | Signal | PIC pin | To |
 |---|---|---|
-| Console UART (PC, COM8, 115200) TX / RX | RC0 (and RC5) / RC1 | the PC's USB-serial adapter |
-| ESP UART TX | RC6 | D7 (GPIO13, the ESP's AT RX) |
-| ESP UART RX | RC7 | D8 (GPIO15, the ESP's AT TX) |
+| Console UART (PC, 115200 8N1, CR+LF) TX / RX | RC0 (and RC5) / RC1 | the PC's USB-TTL adapter (CP210x or alternative, 3.3 V logic): its RX / its TX, and GND |
 | ESP reset | RB4 | RST (low resets) |
+| ESP UART TX | RC6 | D7 (GPIO13, the ESP's AT RX) |
+| ESP UART RX | RC7 | D8 (GPIO15, the ESP's AT TX), 2.2k to G |
+| Ground | VSS | G |
 | Analog inputs | RA0, RA1 (AN0, AN1) | the dashboard's two ADC bars. These two pins are only ever analog: never set, driven or read as digital pins; the PORTA card on the dashboard shows RA2-RA7 only |
 | Outputs `/t2`-`/t7`, MQTT `led/2`-`led/7` | RA2-RA7 | |
 
+- The full wiring, with the speeds and what runs over each link: `ESP_STACK_Wiring.html`.
 - **D8 needs a 2.2k pull-down to ground** (it must be low when the ESP starts). Leave D1 (GPIO5) unconnected.
+- **Never connect the D1 mini's TX/RX pins (as marked on the D1 mini PCB) to the PIC USART:** these TX/RX are
+  associated with the USB interface (the boot ROM's text at 74880, and flashing). For normal operation the AT command
+  interface is on D7/D8 only (ESP-AT for the WROOM-02: `factory_param.bin` TX GPIO15, RX GPIO13). The start-up log of
+  the bootloader and the AT firmware is on D4 (GPIO2).
+- **RST:** while RB4 holds RST high (the stack's driver does), the D1 mini's RESET button and esptool's USB reset do not
+  work. To flash the ESP, take the RST wire off, hold the PIC in reset, or run `ESP_AT_ConfigTool_18F27Q43.gcb`, which
+  only drives RST low.
 - 3.3 V part. The ESP takes its own supply (Wi-Fi peaks about 0.5 A).
 - **The ESP's UART** is chosen in the board file: `ESP_UART 2` (UART2, here). The driver switches that UART on itself (it does not rely on the compiler's serial init, which a program with no console does not get), and is conditional on `ESP_UART`: 1 or 2. A chip with one UART uses `ESP_UART 1` and has no serial console (`STACK_CONSOLE 0`; the build says so otherwise).
 - **Internal UART numbers** are the other way round to the wiring: `NET_Console.h` and `SerialRxBuffer.h` use UART1,
@@ -49,8 +61,9 @@ ID, topics and Home Assistant device).
   The ESP starts at 115200 and `AT+UART_CUR` changes it (not stored: a reset brings it back). If the ESP does not answer at
   the new speed it is reset and stays at 115200 (`d` says so).
 - Wi-Fi: the ESP keeps the network it was given. (Join test 22/11/2026: `AT+CWJAP` stores the network even when the join
-  fails, which left the ESP without its network; the driver now uses `AT+CWJAP_CUR`, three tries, `" , \` escaped.) To have the program join one, define `WIFI_SSID` and `WIFI_PASSWORD`
-  (sent to the ESP, never printed or logged).
+  fails, which left the ESP without its network; the driver now sends `AT+SYSSTORE=0`, `AT+CWJAP`, `AT+SYSSTORE=1` - ESP-AT v2.3.0.0 has no `AT+CWJAP_CUR` - three tries, `" , \` escaped.) To have the program join one, define `WIFI_SSID` and `WIFI_PASSWORD`
+  in `..\hardware\18F27Q43_ESP\wificredentials.h`, which this program and the tutorial steps include (sent to the ESP, never
+  printed or logged). It is committed with both lines commented out: keep your values out of the repository (see its header).
 - `ETH_BUFFER_SIZE 1100`: a reply goes out in pieces of up to 1024 bytes after 54 bytes of headers (`AT+CIPSEND` takes 2048).
 
 ## How the ESP's links are used
@@ -64,7 +77,7 @@ ID, topics and Home Assistant device).
 TCP data is received in passive mode (`CIPRECVMODE=1`, `+IPD,link,length` then `AT+CIPRECVDATA`); `CIPDINFO=1` gives the
 peer's address, which the DNS library checks. `AT+SLEEP=0` (no modem sleep) is sent at start-up.
 
-## Console (COM8, 115200 8N1)
+## Console (the USB-TTL adapter's COM port, 115200 8N1)
 
 `?` help, `d` ESP status (version, address, signal, links, the ESP's own `AT+CIPSTATUS`, UART2 speed, modem sleep, reset pin
 seen, UART errors), `h` address, `p` statistics, `i` / `e` ping the router / an address, `l` syslog test, `t` / `y` show /

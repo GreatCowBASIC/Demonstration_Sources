@@ -21,9 +21,12 @@ Built on 22/11/2026 with GCBASIC build 1678: 0 errors, 0 warnings. **Not yet run
 - The board of `..\ESP_STACK` (see its README for the wiring): the PIC18F27Q43, the D1 mini on UART2 (RC6 to D7, RC7 from D8, RB4 to
   RST, D8 with a 2.2k pull-down to ground), a USB-serial adapter on RC0 / RC1 only if you want the console (not used here).
 - An LED with a resistor on RA2 (step 4 on) and, for steps 3 to 6, a voltage on RA0 (AN0), for example a potentiometer.
-- A Wi-Fi network the ESP can join. The ESP keeps the network it was given: if a program before this one (or `AT+CWJAP`)
-  gave it your router, there is nothing to do. Otherwise remove the `//` from the two `WIFI_SSID` / `WIFI_PASSWORD` lines
-  in the program. They are sent to the ESP and never printed.
+- A Wi-Fi network the ESP can join. Either store it in the ESP once with
+  `..\ESP_STACK\configuration_tool\ESP_AT_ConfigTool_18F27Q43.gcb`: `AT+CWMODE=1`, then `AT+CWJAP="network","password"`
+  (kept in the ESP; putting the ESP-AT firmware back with `FLASH_ESP_AT.cmd` erases it), or type it into
+  `..\hardware\18F27Q43_ESP\wificredentials.h`: remove the `//` from its `WIFI_SSID` and `WIFI_PASSWORD` lines. Every
+  step includes that file and then joins the network at every start, without storing it. The values are sent to the
+  ESP and never printed. Keep them out of the repository (see the file's header).
 
 ## Folders
 

@@ -1,0 +1,12 @@
+'''Change1680 test: a Long aliased to bytes in different banks, incremented, on a 16F (build 1680)
+'''As hef.h's _HEF_ABS_ADDR: two RAM bytes and NVMADRH:NVMADRL (bank 16 on the 16F18326). The increment needs a bank change
+'''after btfsc STATUS,Z; build 1679 put it after the skip, so the upper byte was written in the NVMADR bank.
+'''Expected: compiles; every banksel is in front of its btfsc STATUS,Z, none between a skip and the instruction it skips
+#chip 16F18326, 32
+#option explicit
+Dim AddrDummy As Byte
+Dim AbsAddr Alias AddrDummy, AddrDummy, NVMADRH, NVMADRL As Long
+Do
+    AbsAddr++
+    PORTC = NVMADRL
+Loop

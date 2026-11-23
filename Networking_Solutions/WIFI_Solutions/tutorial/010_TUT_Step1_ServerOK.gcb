@@ -4,8 +4,9 @@
 // No page and none of the seven web routines: the library's defaults answer every page address (/, /x ...) with
 // a built-in page: the heading OK, with "GCBASIC web server - no page defined" on the line below. Browse to the
 // board: when you see OK, the board, the network and the web server all work. Only then write a page (step 2).
-// Only TCP and the web server are in: no serial output (STACK_CONSOLE 0), no ping, DHCP, MQTT,
-// SNTP or syslog.
+// Only TCP and the web server are in: no ping, DHCP, MQTT, SNTP or syslog. Serial debug is on (STACK_CONSOLE 1): the
+// USB-TTL adapter's port at 115200 shows each start-up step, every line from the ESP while it joins the Wi-Fi, and the
+// address. Set STACK_CONSOLE to 0 for no serial output (the debug code is then not in the program).
 //
 // Lines marked // MANDATED cannot be left out: without them the program does not compile, or the board does not
 // answer on the network. Everything else is a choice.
@@ -27,6 +28,9 @@
     //! then changes both ends (AT+UART_CUR): 115200 (no change), 460800 (about twice as fast) or 921600
     #define ESP_BAUD 460800
 
+    // Serial debug: the console's speed (UART1, the USB-TTL adapter). Needed with STACK_CONSOLE 1, before the board file
+    #define USART_BAUD_RATE 115200
+
     //! MANDATED: the board - the chip (PIC18F27Q43 at 64 MHz, internal oscillator: all timing, millis and the UART speeds
     //! depend on it), the pins, the UART to the ESP, the ESP's reset pin, and the ESP driver (ESP_Init, NET_Service)
     #include <hardwareconfig.h>
@@ -47,17 +51,21 @@
     #define STACK_HTTP       1       // web server on port 80
     #define STACK_MQTT       0       // MQTT client
     #define STACK_STATS      0       // statistics counters
-    #define STACK_CONSOLE    0       // 0 headless, 1 serial console (UART1); 2 is not possible
+    #define STACK_CONSOLE    0       // 0 headless, 1 serial console (UART1): the debug below; 2 is not possible
     #define STACK_SERIAL_UDP 0       // not possible with ESP-AT: must be 0
 
 // ----- Network
 
-    // The Wi-Fi network: the ESP keeps the network it was given (by a program before this one, or AT+CWJAP). If it already
-    // joins your router there is nothing to do. To have this program join a network, remove the // from the two lines below
-    // and type your network name and password. They are sent to the ESP, never printed. (A name or password with a
-    // backslash does not compile.)
-    // #define WIFI_SSID "network"
-    // #define WIFI_PASSWORD "password"
+    //! The Wi-Fi network: wificredentials.h, in hardware\18F27Q43_ESP (found through the IncludePath above). It gives
+    //! nothing, or both of these, each a string:
+    //!     #define WIFI_SSID "network"           the network name
+    //!     #define WIFI_PASSWORD "password"      its password
+    // Both given: the program joins that network at every start (AT+SYSSTORE=0, AT+CWJAP, three tries): used, not stored
+    // in the ESP. They are sent to the ESP, never printed or logged. A name or password with a backslash does not compile.
+    // Neither given (as shipped): the ESP joins the network stored in it. Store yours once with
+    // ESP_STACK\configuration_tool\ESP_AT_ConfigTool_18F27Q43.gcb: AT+CWMODE=1, then AT+CWJAP="network","password" (kept
+    // in the ESP; putting the ESP-AT firmware back erases it).
+    #include <wificredentials.h>
 
     // The board has no address or MAC to set: the ESP asks the router's DHCP, and the router's list of devices shows it as
     // PICandESPWebserver-11 (ESP_HOSTNAME in the board file)
@@ -80,13 +88,36 @@
 
 // ----- Main program
 
+    // Serial debug: the console, and what the program is built with. Never the network name or password
+    #if STACK_CONSOLE <> 0
+        CONSOLE_Init
+        CONSOLE_CRLF 2
+        CONSOLE_Print "Tutorial step 1 - debug" : CONSOLE_CRLF
+        HardwarePrintConfig
+        #ifdef WIFI_SSID
+            CONSOLE_Print "Wi-Fi: wificredentials.h gives WIFI_SSID and WIFI_PASSWORD - the program joins that network" : CONSOLE_CRLF
+        #endif
+        #ifndef WIFI_SSID
+            CONSOLE_Print "Wi-Fi: wificredentials.h gives nothing - the ESP must have a network stored" : CONSOLE_CRLF
+        #endif
+        CONSOLE_Print "ESP_Init: reset and set up the ESP ..." : CONSOLE_CRLF
+    #endif
+
     //! MANDATED: reset the ESP, set it up (AT commands, serial speed, Wi-Fi mode) and check that it answers. If it returns
     //! False nothing else can work, so the program stops here
     //! ESP_Init is a function that returns True or False
     If ESP_Init() = False Then
+        #if STACK_CONSOLE <> 0
+            CONSOLE_Print "ESP_Init failed: the ESP does not answer (wiring D7/D8, RST, ESP_BAUD) - stopped" : CONSOLE_CRLF
+            NET_ShowStatus
+        #endif
         wait 100 ms
         End
     End If
+    #if STACK_CONSOLE <> 0
+        CONSOLE_Print "ESP_Init: OK" : CONSOLE_CRLF
+        NET_ShowStatus
+    #endif
 
     //! MANDATED: RAM is not cleared at reset - every module (TCP, HTTP, the ESP links) gets its start state here, before
     //! anything is used
@@ -95,7 +126,25 @@
 
     //! MANDATED: wait for the Wi-Fi (up to 30 s) and take the address the ESP got from the router's DHCP. Without it the
     //! board's IP address is 0.0.0.0: the board would answer nothing and no browser could reach it
+    #if STACK_CONSOLE <> 0
+        // Every line from the ESP while it joins (WIFI CONNECTED, WIFI GOT IP, +CWJAP:<code>, FAIL ...). +CWJAP: codes:
+        // 1 time-out, 2 wrong password, 3 network not found, 4 connection failed
+        CONSOLE_Print "Stack_StartAddress: join the Wi-Fi, wait up to 30 s for an address ..." : CONSOLE_CRLF
+        ESP_Echo = 1
+        LastSecond = Millis()
+    #endif
     TickResult = Stack_StartAddress()
+    #if STACK_CONSOLE <> 0
+        ESP_Echo = 0
+        TimeNow = Millis() - LastSecond
+        If TickResult = 1 Then
+            CONSOLE_Print "Stack_StartAddress: OK after " : CONSOLE_Number TimeNow : CONSOLE_Print " ms. Browse to http://"
+            ESP_PrintQuad Net_IP1, Net_IP2, Net_IP3, Net_IP4 : CONSOLE_Print "/" : CONSOLE_CRLF
+        Else
+            CONSOLE_Print "Stack_StartAddress: no address after " : CONSOLE_Number TimeNow : CONSOLE_Print " ms - the board answers nothing" : CONSOLE_CRLF
+        End If
+        NET_ShowStatus
+    #endif
 
     LastSecond = Millis()
     Do Forever

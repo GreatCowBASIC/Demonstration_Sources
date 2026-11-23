@@ -51,12 +51,16 @@
 
 // ----- Network
 
-    // The Wi-Fi network: the ESP keeps the network it was given (by a program before this one, or AT+CWJAP). If it already
-    // joins your router there is nothing to do. To have this program join a network, remove the // from the two lines below
-    // and type your network name and password. They are sent to the ESP, never printed. (A name or password with a
-    // backslash does not compile.)
-    // #define WIFI_SSID "network"
-    // #define WIFI_PASSWORD "password"
+    // The Wi-Fi network: wificredentials.h, in hardware\18F27Q43_ESP (found through the IncludePath above). It gives
+    // nothing, or both of these, each a string:
+    //     #define WIFI_SSID "network"           the network name
+    //     #define WIFI_PASSWORD "password"      its password
+    // Both given: the program joins that network at every start (AT+SYSSTORE=0, AT+CWJAP, three tries): used, not stored
+    // in the ESP. They are sent to the ESP, never printed or logged. A name or password with a backslash does not compile.
+    // Neither given (as shipped): the ESP joins the network stored in it. Store yours once with
+    // ESP_STACK\configuration_tool\ESP_AT_ConfigTool_18F27Q43.gcb: AT+CWMODE=1, then AT+CWJAP="network","password" (kept
+    // in the ESP; putting the ESP-AT firmware back erases it).
+    #include <wificredentials.h>
 
     // The board has no address or MAC to set: the ESP asks the router's DHCP, and the router's list of devices shows it as
     // PICandESPWebserver-11 (ESP_HOSTNAME in the board file)

@@ -1,0 +1,12 @@
+'''Change1680 test: a Word at a fixed location whose bytes are in two RAM banks (0x7FF, 0x800), incremented (build 1680)
+'''The increment is incf VW / btfsc STATUS,Z / incf VW_H, and VW_H needs a bank change. Build 1679 put that banksel between
+'''the skip and the instruction it skips, so the skip jumped over the banksel and VW_H was written in the wrong bank.
+'''Expected: compiles, with the warning that the fixed location puts VW in two banks. In the asm the banksel for VW_H is in
+'''front of the btfsc STATUS,Z (banksel VW / incf VW / banksel VW_H / btfsc STATUS,Z / incf VW_H)
+#chip 18F27Q43, 64
+#option explicit
+Dim VW As Word At 0x7FF
+Do
+    VW++
+    PORTC = VW
+Loop

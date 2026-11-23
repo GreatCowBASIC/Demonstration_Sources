@@ -2387,7 +2387,34 @@ Table PageHome2 as Byte
  109		'm
  43		'+
  39		''
+ 60		'<
+ 100		'd
+ 105		'i
+ 118		'v
  32		' 
+ 115		's
+ 116		't
+ 121		'y
+ 108		'l
+ 101		'e
+ 61		'=
+ 34		'"
+ 109		'm
+ 97		'a
+ 114		'r
+ 103		'g
+ 105		'i
+ 110		'n
+ 45		'-
+ 116		't
+ 111		'o
+ 112		'p
+ 58		':
+ 56		'8
+ 112		'p
+ 120		'x
+ 34		'"
+ 62		'>
  60		'<
  97		'a
  32		' 
@@ -2628,6 +2655,12 @@ Table PageHome2 as Byte
  60		'<
  47		'/
  97		'a
+ 62		'>
+ 60		'<
+ 47		'/
+ 100		'd
+ 105		'i
+ 118		'v
  62		'>
  60		'<
  47		'/
@@ -3740,7 +3773,7 @@ End Table
 
 #define PageHome_Tables 2
 #define PageHome_Size1 1964
-#define PageHome_Size2 1745
+#define PageHome_Size2 1778
 
 dim PageHome_MappingType(25)
 dim PageHome_Mapping(25)

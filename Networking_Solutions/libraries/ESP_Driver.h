@@ -54,6 +54,9 @@
 //                    InitUSART, so the ESP's UART was off and ESP_Init failed (tutorial step 1)
 //   21/11/2026  ShowESPStatus shows the ESP's AT+CIPSTATUS, the UART2 speed, modem sleep and the UART error counters
 //   22/11/2026  The shared application libraries are now NET_<name>.h (were ENC28J60_<name>.h)
+//   23/11/2026  ESP_Join: AT+SYSSTORE=0, AT+CWJAP, AT+SYSSTORE=1 - ESP-AT v2.3.0.0 answers AT+CWJAP_CUR with ERROR, so the
+//               program never joined the network of WIFI_SSID
+//   23/11/2026  ESP_ShowLine: the reply to AT+CWJAP? (+CWJAP:"network",...) is shown without the network
 //--------------------------------------------------------------------------------------------------------------------------------
 
     #ifndef ETH_BUFFER_SIZE
@@ -872,14 +875,16 @@ End Function
 Sub ESP_Join
     // Join the network of WIFI_SSID / WIFI_PASSWORD. Without them the ESP uses the network stored in it. The text is sent,
     // never printed
-    // AT+CWJAP_CUR: the network is used but not stored in the ESP, so a failed join leaves the stored network alone (a reset
-    // brings the ESP back to it). Up to three tries, a second apart. The ESP wants " , and \ in the text after a \
+    // AT+SYSSTORE=0 first: the AT+CWJAP is used but not stored in the ESP, so a failed join leaves the stored network alone
+    // (a reset brings the ESP back to it); AT+SYSSTORE=1 after it, the ESP's default. ESP-AT v2 has no AT+CWJAP_CUR (ERROR).
+    // Up to three tries, a second apart. The ESP wants " , and \ in the text after a \
     #ifdef WIFI_SSID
-        Dim EspJnRes, EspJnTry As Byte
+        Dim EspJnRes, EspJnTry, EspJnStore As Byte
         EspJnRes = 0
+        EspJnStore = ESP_Cmd("AT+SYSSTORE=0")
         For EspJnTry = 1 To 3
             ESP_Begin
-            ESP_PutText "AT+CWJAP_CUR="
+            ESP_PutText "AT+CWJAP="
             ESP_Put 34
             ESP_PutEscaped WIFI_SSID
             ESP_Put 34
@@ -892,6 +897,7 @@ Sub ESP_Join
             If EspJnRes = 1 Then Exit For
             Wait 1 s
         Next
+        EspJnStore = ESP_Cmd("AT+SYSSTORE=1")
     #endif
 End Sub
 
@@ -1199,8 +1205,18 @@ Sub ShowESPStatus
 End Sub
 
 Sub ESP_ShowLine
-    // The line just received, on the console
+    // The line just received, on the console. The reply to AT+CWJAP? (+CWJAP:"network",...) holds the network name,
+    // which is never printed: only its signal part is shown
     Dim EspSlIndex As Byte
+    If ESP_LineLen >= 8 Then
+        If ESP_Line(8) = 34 Then
+            If ESP_Starts("+CWJAP:") = 1 Then
+                CONSOLE_Print "  ESP: +CWJAP: (joined; the network name is not shown)"
+                CONSOLE_CRLF
+                Exit Sub
+            End If
+        End If
+    End If
     CONSOLE_Print "  ESP: "
     For EspSlIndex = 1 To ESP_LineLen
         CONSOLE_Char ESP_Line(EspSlIndex)

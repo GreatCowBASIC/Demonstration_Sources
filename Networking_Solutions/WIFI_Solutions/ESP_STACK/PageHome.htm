@@ -52,7 +52,7 @@ function D(p,v,t,s){var h='',i;for(i=s;i<8;i++)h+='<div class="r"><b>'+p+i+'</b>
 function N(c){R='PIC'+String.fromCharCode.apply(null,c).trim();}
 function Z(n){return ('0'+n).slice(-2);}
 function T(st,y,mo,d,h,mi,s){if(st<1)return '';if(st<2)return ' &middot; waiting for the time server';return ' &middot; '+(2000+y)+'-'+Z(mo)+'-'+Z(d)+' '+Z(h)+':'+Z(mi)+':'+Z(s)+' UTC';}
-function S(a2,a3,q,pb,pd,tm){document.getElementById('m').innerHTML='<div class="s">'+R+' &middot; request '+q+tm+' <a href="/c">Config</a> <a href="/s">Solution</a> <a href="#" id="au" class="'+(AU?'ab on':'ab')+'" onclick="X();return false">Auto Update (2 s)</a> <a href="#" id="up" style="display:'+(AU?'none':'')+'" onclick="V();return false">Update</a></div><div class="g"><div class="c"><h2>ADC</h2>'+A('AN0',a2)+A('AN1',a3)+'</div><div class="c"><h2>PORTB</h2>'+D('RB',pb,0,0)+'</div><div class="c"><h2>PORTA</h2>'+D('RA',pd,1,2)+'</div></div>';}
+function S(a2,a3,q,pb,pd,tm){document.getElementById('m').innerHTML='<div class="s">'+R+' &middot; request '+q+tm+'<div style="margin-top:8px"><a href="/c">Config</a> <a href="/s">Solution</a> <a href="#" id="au" class="'+(AU?'ab on':'ab')+'" onclick="X();return false">Auto Update (2 s)</a> <a href="#" id="up" style="display:'+(AU?'none':'')+'" onclick="V();return false">Update</a></div></div><div class="g"><div class="c"><h2>ADC</h2>'+A('AN0',a2)+A('AN1',a3)+'</div><div class="c"><h2>PORTB</h2>'+D('RB',pb,0,0)+'</div><div class="c"><h2>PORTA</h2>'+D('RA',pd,1,2)+'</div></div>';}
 var AU=0,RU=0;
 function Q(m){if(m>0){AU=1;RU=1;setTimeout(U,2000);}}
 Q(MQ_GCB_BYTE);

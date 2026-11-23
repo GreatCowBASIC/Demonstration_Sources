@@ -1,0 +1,31 @@
+'''Change1680 test: a Long placed by the compiler where it would straddle the end of the access bank (0x55F / 0x560) (build 1680)
+'''Build 1679 put CountL at 0x55E-0x561, so CountL++ (incf / btfsc STATUS,Z / incf) needed a banksel between the skip and
+'''the instruction it skips, and wrote the wrong address. The 94 Byte variables only move CountL there.
+'''Expected: compiles; CountL's four bytes are in one bank (and all access or all banked), no banksel after a skip
+#chip 18F27Q43, 64
+#option explicit
+Dim B1, B2, B3, B4, B5, B6, B7, B8, B9, B10 As Byte
+Dim B11, B12, B13, B14, B15, B16, B17, B18, B19, B20 As Byte
+Dim B21, B22, B23, B24, B25, B26, B27, B28, B29, B30 As Byte
+Dim B31, B32, B33, B34, B35, B36, B37, B38, B39, B40 As Byte
+Dim B41, B42, B43, B44, B45, B46, B47, B48, B49, B50 As Byte
+Dim B51, B52, B53, B54, B55, B56, B57, B58, B59, B60 As Byte
+Dim B61, B62, B63, B64, B65, B66, B67, B68, B69, B70 As Byte
+Dim B71, B72, B73, B74, B75, B76, B77, B78, B79, B80 As Byte
+Dim B81, B82, B83, B84, B85, B86, B87, B88, B89, B90 As Byte
+Dim B91, B92, B93, B94 As Byte
+Dim CountL As Long
+Do
+    B1 = PORTA : B2 = PORTA : B3 = PORTA : B4 = PORTA : B5 = PORTA : B6 = PORTA : B7 = PORTA : B8 = PORTA : B9 = PORTA : B10 = PORTA
+    B11 = PORTA : B12 = PORTA : B13 = PORTA : B14 = PORTA : B15 = PORTA : B16 = PORTA : B17 = PORTA : B18 = PORTA : B19 = PORTA : B20 = PORTA
+    B21 = PORTA : B22 = PORTA : B23 = PORTA : B24 = PORTA : B25 = PORTA : B26 = PORTA : B27 = PORTA : B28 = PORTA : B29 = PORTA : B30 = PORTA
+    B31 = PORTA : B32 = PORTA : B33 = PORTA : B34 = PORTA : B35 = PORTA : B36 = PORTA : B37 = PORTA : B38 = PORTA : B39 = PORTA : B40 = PORTA
+    B41 = PORTA : B42 = PORTA : B43 = PORTA : B44 = PORTA : B45 = PORTA : B46 = PORTA : B47 = PORTA : B48 = PORTA : B49 = PORTA : B50 = PORTA
+    B51 = PORTA : B52 = PORTA : B53 = PORTA : B54 = PORTA : B55 = PORTA : B56 = PORTA : B57 = PORTA : B58 = PORTA : B59 = PORTA : B60 = PORTA
+    B61 = PORTA : B62 = PORTA : B63 = PORTA : B64 = PORTA : B65 = PORTA : B66 = PORTA : B67 = PORTA : B68 = PORTA : B69 = PORTA : B70 = PORTA
+    B71 = PORTA : B72 = PORTA : B73 = PORTA : B74 = PORTA : B75 = PORTA : B76 = PORTA : B77 = PORTA : B78 = PORTA : B79 = PORTA : B80 = PORTA
+    B81 = PORTA : B82 = PORTA : B83 = PORTA : B84 = PORTA : B85 = PORTA : B86 = PORTA : B87 = PORTA : B88 = PORTA : B89 = PORTA : B90 = PORTA
+    B91 = PORTA : B92 = PORTA : B93 = PORTA : B94 = PORTA
+    CountL++
+    PORTC = CountL
+Loop

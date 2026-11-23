@@ -1,0 +1,11 @@
+'''Change1680 test: as FixedLocStraddle.gcb, with #DEFINE DISABLE1680 (build 1680)
+'''Expected: compiles, with two warnings (the fixed location puts VW in two banks; the bank change falls after a skip). The
+'''code is that of build 1679, with the banksel after the skip - it is wrong, DISABLE1680 only keeps the old behaviour
+#chip 18F27Q43, 64
+#option explicit
+#define DISABLE1680
+Dim VW As Word At 0x7FF
+Do
+    VW++
+    PORTC = VW
+Loop

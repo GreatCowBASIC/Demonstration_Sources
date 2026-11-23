@@ -8,8 +8,8 @@
 //
 // Hardware (hardware\18F27Q43_ESP): hardwareconfig.h - console PIC UART1 on RC0 / RC1 (local comport), ESP on PIC UART2 RC6 / RC7, RST on RB4
 // Libraries: ESP_Stack.h (ESP_Driver.h from the board file)
-// The ESP keeps the Wi-Fi network it was given (AT+CWJAP); to have the program join one, define WIFI_SSID and WIFI_PASSWORD
-// below (they are sent to the ESP, never printed)
+// The Wi-Fi network: wificredentials.h in the hardware folder (WIFI_SSID and WIFI_PASSWORD, or nothing: then the network
+// stored in the ESP). They are sent to the ESP, never printed
 //
 // Console commands (serial 115200 8N1):
 //   ?  help        d  ESP status (version, address, signal, links, UART errors)        h  show the address
@@ -23,6 +23,8 @@
 //   21/11/2026  Initial release
 //   22/11/2026  RA0 and RA1 are the analog inputs AN0 and AN1: the PORTA value and the dashboard card show RA2-RA7 only
 //   22/11/2026  Dir PORTA.2-7 given one pin at a time: without them the compiler set the whole of PORTA as outputs (it only wrote LATA), which drove RA0 and RA1 low and read 0 on the ADC
+//   23/11/2026  The RA2-RA7 value is the switched state (LATA of the output pins), not PORTA: before their first command the
+//               pins are undriven inputs, which read high, so MQTT showed them all on after a start while the LEDs were off
 //--------------------------------------------------------------------------------------------------------------------------------
 
     #option explicit
@@ -41,10 +43,16 @@
     #define ESP_BAUD 460800
     #include <hardwareconfig.h>
 
-    // Wi-Fi: leave out to use the network stored in the ESP. With them the program joins that network at every start (three
-    // tries, AT+CWJAP_CUR: not stored in the ESP, so a failed join leaves the stored network alone). Never printed or logged
-    // #define WIFI_SSID "network"
-    // #define WIFI_PASSWORD "password"
+    // The Wi-Fi network: wificredentials.h, in hardware\18F27Q43_ESP (found through the IncludePath above). It gives
+    // nothing, or both of these, each a string:
+    //     #define WIFI_SSID "network"           the network name
+    //     #define WIFI_PASSWORD "password"      its password
+    // Both given: the program joins that network at every start (AT+SYSSTORE=0, AT+CWJAP, three tries): used, not stored
+    // in the ESP. They are sent to the ESP, never printed or logged. A name or password with a backslash does not compile.
+    // Neither given (as shipped): the ESP joins the network stored in it. Store yours once with
+    // ESP_STACK\configuration_tool\ESP_AT_ConfigTool_18F27Q43.gcb: AT+CWMODE=1, then AT+CWJAP="network","password" (kept
+    // in the ESP; putting the ESP-AT firmware back erases it).
+    #include <wificredentials.h>
 
 // ----- Stack modules: 1 = in the program, 0 = not in the program at all
 
@@ -140,14 +148,16 @@
     // Report each web request on the console (0: off, for room)
     #define HTTP_LOG 0
     #define HTTP_NOT_FOUND_HOME 1       // an unknown path goes back to the dashboard (302), not 404
-    // MQTT: the broker (Home Assistant) and the login - a Home Assistant user for this device.
-    // TYPE THE PASSWORD of that user between the quotes of MQTT_PASSWORD
+    // MQTT: the broker (Home Assistant). The login - a Home Assistant user for this device - is in mqttcredentials.h, in
+    // hardware\18F27Q43_ESP (found through the IncludePath above). It must give both of these, each a string:
+    //     #define MQTT_USER "user"            the Home Assistant user
+    //     #define MQTT_PASSWORD "password"    that user's password
+    // They are sent to the broker in the MQTT CONNECT, never printed or logged. Without them the program does not compile
     #define MQTT_BROKER1 192
     #define MQTT_BROKER2 168
     #define MQTT_BROKER3 0
     #define MQTT_BROKER4 126
-    #define MQTT_USER "enc28j60"
-    #define MQTT_PASSWORD "Anobium!"
+    #include <mqttcredentials.h>
 
     // Home Assistant discovery: HADiscovery.json (converted when included: Table HADiscovery1, HADiscovery_Size1) is
     // published, retained, to this topic after each connection. It names the chip, so it is in the hardware folder
@@ -577,8 +587,10 @@ Sub TakeValues
     PageValue(2) = ReadAD(AN1)
     PageValue(3) = RequestCount
     PageValue(4) = PORTB
+    // RA2-RA7 as switched: on only when the pin is an output (TRISA bit 0) driven high (LATA bit 1). Until its first command
+    // a pin is an input that nothing drives, and PORTA read it as high (all on in MQTT and on the dashboard, LEDs off).
     // RA0 and RA1 are the analog inputs AN0 and AN1: they are never read or set as digital pins, so bits 0 and 1 are cleared
-    PageValue(5) = PORTA And 252
+    PageValue(5) = LATA And (TRISA Xor 255) And 252
     // The time: 6 = 0 no SNTP in the build, 1 no time yet, 2 valid; 7-12 year - 2000, month, day, hour, minute, second
     PageValue(6) = 0
     PageValue(7) = 0 : PageValue(8) = 0 : PageValue(9) = 0 : PageValue(10) = 0 : PageValue(11) = 0 : PageValue(12) = 0
