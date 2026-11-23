@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ESP_STACK wiring: the PC, the PIC18F27Q43 and the D1 mini ESP8266, pin by pin. Open in a browser. 23/11/2026 -->
+<title>ESP_STACK Wiring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a schematic sheet - one wide signal-flow drawing (PC -> PIC -> ESP -> network), then pin tables per link */
+:root {
+  --bg: #f6f7f5;
+  --sheet: #ffffff;
+  --ink: #1d2421;
+  --muted: #5d6963;
+  --rule: #cfd6d2;
+  --pc: #3b6ea8;      /* PC / USB */
+  --pic: #2f7d5b;     /* PIC */
+  --esp: #b5602a;     /* ESP */
+  --net: #7a5aa6;     /* network */
+  --gnd: #6b6f6d;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141816; --sheet: #1b201e; --ink: #e3e8e5; --muted: #9aa6a0; --rule: #34403a;
+    --pc: #7fa9db; --pic: #6cc39b; --esp: #e39a66; --net: #b79be0; --gnd: #9aa09d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141816; --sheet: #1b201e; --ink: #e3e8e5; --muted: #9aa6a0; --rule: #34403a;
+  --pc: #7fa9db; --pic: #6cc39b; --esp: #e39a66; --net: #b79be0; --gnd: #9aa09d; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 48px; display: grid; gap: 28px; }
+header { display: grid; gap: 6px; }
+h1 { font-size: 1.7rem; font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 0; max-width: 70ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; overflow-x: auto; }
+.sheet svg { display: block; min-width: 1120px; width: 100%; height: auto; }
+svg text { font-family: var(--font-mono); fill: var(--ink); }
+svg .t-title { font-family: var(--font-body); font-weight: 600; font-size: 17px; }
+svg .t-sub { font-size: 11.5px; fill: var(--muted); }
+svg .t-pin { font-size: 12.5px; font-weight: 500; }
+svg .t-note { font-size: 11.5px; fill: var(--muted); }
+svg .t-sig { font-size: 11.5px; font-weight: 600; }
+.box { fill: var(--sheet); stroke-width: 2; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 0.85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 22px; height: 3px; border-radius: 2px; display: inline-block; }
+.tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; }
+section.link { min-width: 0; display: grid; gap: 8px; }
+section.link h2 { font-size: 1rem; margin: 0; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+section.link h2 i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+section.link p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 0.76rem; letter-spacing: 0.05em; text-transform: uppercase; }
+td code, p code { font-family: var(--font-mono); font-size: 0.85em; }
+.notes { display: grid; gap: 6px; font-size: 0.9rem; }
+.notes h2 { font-size: 1rem; margin: 0 0 4px; }
+.notes ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 95ch; }
+</style>
+<style>html{color-scheme:light dark}body{margin:0;font-size:15px}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">ESP_STACK · PIC18F27Q43 · D1 mini ESP8266 (ESP-AT 2.3.0.0)</div>
+    <h1>ESP_STACK wiring: PC to PIC to ESP</h1>
+    <p class="sub">Every link, the pins at each end, and what runs over it. Arrows show the direction of data. Speeds are what the programs use; the ESP's link starts at 115200 and the stack raises it to 460800 with <code>AT+UART_CUR</code> (not stored). The COM port numbers are those of the development PC; yours will differ.</p>
+  </header>
+
+  <div class="sheet">
+    <svg viewBox="0 0 1260 640" role="img" aria-label="Wiring diagram from the PC through the PIC18F27Q43 to the D1 mini ESP8266 and the network">
+      <defs>
+        <marker id="aPc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--pc)"/></marker>
+        <marker id="aPic" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--pic)"/></marker>
+        <marker id="aEsp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--esp)"/></marker>
+        <marker id="aNet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--net)"/></marker>
+      </defs>
+
+      <!-- ===== PC ===== -->
+      <rect class="box" x="20" y="40" width="200" height="430" rx="6" style="stroke: var(--pc)"/>
+      <text class="t-title" x="36" y="68">PC</text>
+      <text class="t-sub" x="36" y="86">Windows, USB ports</text>
+      <text class="t-pin" x="36" y="132">COM39</text>
+      <text class="t-note" x="36" y="148">terminal 115200 8N1</text>
+      <text class="t-note" x="36" y="163">no flow control</text>
+      <text class="t-note" x="36" y="178">line end CR+LF</text>
+      <text class="t-pin" x="36" y="380">COM33</text>
+      <text class="t-note" x="36" y="396">D1 mini's own USB</text>
+      <text class="t-note" x="36" y="411">esptool, ESP_DIAG</text>
+      <text class="t-note" x="36" y="426">boot text 74880</text>
+
+      <!-- ===== USB-TTL adapter ===== -->
+      <rect class="box" x="300" y="90" width="150" height="160" rx="6" style="stroke: var(--pc)"/>
+      <text class="t-title" x="314" y="116">USB-TTL</text>
+      <text class="t-sub" x="314" y="133">CP210x or</text>
+      <text class="t-sub" x="314" y="147">alternative,</text>
+      <text class="t-sub" x="314" y="161">3.3 V logic</text>
+      <text class="t-pin" x="434" y="176" text-anchor="end">RX</text>
+      <text class="t-pin" x="434" y="196" text-anchor="end">TX</text>
+      <text class="t-pin" x="434" y="226" text-anchor="end">GND</text>
+      <!-- PC to adapter USB -->
+      <line x1="220" y1="150" x2="300" y2="150" style="stroke: var(--pc)" stroke-width="3" marker-end="url(#aPc)" marker-start="url(#aPc)"/>
+      <text class="t-sig" x="260" y="140" text-anchor="middle" style="fill: var(--pc)">USB</text>
+
+      <!-- ===== PIC (next to the D1 mini) ===== -->
+      <rect class="box" x="570" y="40" width="200" height="430" rx="6" style="stroke: var(--pic)"/>
+      <text class="t-title" x="586" y="68">PIC18F27Q43</text>
+      <text class="t-sub" x="586" y="86">64 MHz HFINTOSC</text>
+      <text class="t-sub" x="586" y="101">ESP_AT_ConfigTool or</text>
+      <text class="t-sub" x="586" y="116">ESP_18F27Q43_8266-11</text>
+      <!-- UART1 group -->
+      <text class="t-sig" x="586" y="150" style="fill: var(--pic)">UART1 console</text>
+      <text class="t-pin" x="586" y="176">RC0  U1 TX</text>
+      <text class="t-pin" x="586" y="196">RC1  U1 RX</text>
+      <text class="t-pin" x="586" y="226">VSS  0 V</text>
+      <!-- UART2 group: RST first, then RX, TX, ground -->
+      <text class="t-sig" x="586" y="282" style="fill: var(--pic)">UART2 ESP</text>
+      <text class="t-note" x="586" y="298">115200 → 460800</text>
+      <text class="t-note" x="586" y="322">low = reset</text>
+      <text class="t-pin" x="756" y="322" text-anchor="end">RB4</text>
+      <text class="t-pin" x="756" y="352" text-anchor="end">U2 TX  RC6</text>
+      <text class="t-pin" x="756" y="382" text-anchor="end">U2 RX  RC7</text>
+      <text class="t-pin" x="756" y="432" text-anchor="end">0 V  VSS</text>
+      <text class="t-note" x="586" y="446">RA2-RA7 outputs (LEDs)</text>
+      <text class="t-note" x="586" y="461">RA0, RA1 = AN0, AN1</text>
+
+      <!-- adapter <-> PIC UART1 -->
+      <line x1="570" y1="172" x2="450" y2="172" style="stroke: var(--pc)" stroke-width="2.5" marker-end="url(#aPc)"/>
+      <line x1="450" y1="192" x2="570" y2="192" style="stroke: var(--pc)" stroke-width="2.5" marker-end="url(#aPc)"/>
+      <line x1="450" y1="222" x2="570" y2="222" style="stroke: var(--gnd)" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <text class="t-note" x="510" y="164" text-anchor="middle">115200</text>
+
+      <!-- ===== D1 mini ===== -->
+      <rect class="box" x="820" y="40" width="200" height="430" rx="6" style="stroke: var(--esp)"/>
+      <text class="t-title" x="836" y="68">D1 mini</text>
+      <text class="t-sub" x="836" y="86">ESP8266, ESP-AT 2.3.0.0</text>
+      <text class="t-sub" x="836" y="101">MAC bc:dd:c2:7a:1a:c8</text>
+      <text class="t-sig" x="836" y="290" style="fill: var(--esp)">AT port (UART0 swapped)</text>
+      <text class="t-pin" x="836" y="322">RST</text>
+      <text class="t-pin" x="836" y="352">D7  GPIO13  RX</text>
+      <text class="t-pin" x="836" y="382">D8  GPIO15  TX</text>
+      <text class="t-pin" x="836" y="432">G</text>
+      <text class="t-pin" x="836" y="150">D4  GPIO2   log</text>
+      <text class="t-note" x="836" y="166">start-up log, 115200</text>
+      <text class="t-pin" x="836" y="208">TX/RX GPIO1/3</text>
+      <text class="t-note" x="836" y="224">to on-board CH340 USB</text>
+      <text class="t-note" x="836" y="239">not to the PIC</text>
+
+      <!-- PIC <-> ESP -->
+      <line x1="770" y1="318" x2="820" y2="318" style="stroke: var(--esp)" stroke-width="2" stroke-dasharray="2 4" marker-end="url(#aEsp)"/>
+      <line x1="770" y1="348" x2="820" y2="348" style="stroke: var(--esp)" stroke-width="2.5" marker-end="url(#aEsp)"/>
+      <line x1="820" y1="378" x2="770" y2="378" style="stroke: var(--esp)" stroke-width="2.5" marker-end="url(#aEsp)"/>
+      <line x1="770" y1="428" x2="820" y2="428" style="stroke: var(--gnd)" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <!-- 2.2k from D8 to G -->
+      <path d="M 806 378 L 806 390" style="stroke: var(--esp)" stroke-width="1.5" fill="none"/>
+      <rect x="800" y="390" width="12" height="20" style="fill: var(--sheet); stroke: var(--esp)" stroke-width="1.5"/>
+      <path d="M 806 410 L 806 428" style="stroke: var(--gnd)" stroke-width="1.5" fill="none"/>
+      <text class="t-note" x="836" y="406">← 2.2k, D8 to G</text>
+
+      <!-- D1 mini USB to PC COM33 -->
+      <path d="M 920 470 L 920 520 L 115 520 L 115 470" style="stroke: var(--pc)" stroke-width="2.5" fill="none" marker-end="url(#aPc)" marker-start="url(#aPc)"/>
+      <text class="t-sig" x="517" y="512" text-anchor="middle" style="fill: var(--pc)">D1 mini micro-USB (CH340) ↔ COM33: flashing, ESP_DIAG, boot ROM text at 74880 (unplug for normal use)</text>
+
+      <!-- ===== Network ===== -->
+      <rect class="box" x="1110" y="40" width="130" height="430" rx="6" style="stroke: var(--net)"/>
+      <text class="t-title" x="1124" y="68">LAN</text>
+      <text class="t-sub" x="1124" y="86">Wi-Fi, DHCP</text>
+      <text class="t-pin" x="1124" y="130">ESP</text>
+      <text class="t-note" x="1124" y="146">.0.143</text>
+      <text class="t-pin" x="1124" y="190">Router</text>
+      <text class="t-note" x="1124" y="206">.0.250</text>
+      <text class="t-note" x="1124" y="221">gw, DNS</text>
+      <text class="t-pin" x="1124" y="265">MQTT</text>
+      <text class="t-note" x="1124" y="281">.0.126:1883</text>
+      <text class="t-note" x="1124" y="296">Home Asst</text>
+      <text class="t-pin" x="1124" y="340">Browser</text>
+      <text class="t-note" x="1124" y="356">http :80</text>
+      <text class="t-pin" x="1124" y="400">SNTP</text>
+      <text class="t-note" x="1124" y="416">time.nist.gov</text>
+      <!-- ESP radio to LAN -->
+      <line x1="1020" y1="130" x2="1110" y2="130" style="stroke: var(--net)" stroke-width="3" marker-end="url(#aNet)" marker-start="url(#aNet)"/>
+      <text class="t-sig" x="1065" y="120" text-anchor="middle" style="fill: var(--net)">Wi-Fi</text>
+
+      <!-- ===== Protocol strip ===== -->
+      <g>
+        <text class="t-sig" x="20" y="572" style="fill: var(--muted)">WHAT RUNS OVER EACH LINK</text>
+        <text class="t-note" x="20" y="594">PC ↔ PIC (COM39, UART1):  console text - ConfigTool passes AT commands through; the stack prints status and takes keys d h p i e l t y n ?</text>
+        <text class="t-note" x="20" y="612">PIC ↔ ESP (UART2):  AT commands and replies, CR+LF; TCP/UDP data via +IPD / AT+CIPRECVDATA / AT+CIPSEND on links 0-4</text>
+        <text class="t-note" x="20" y="630">ESP ↔ LAN:  Wi-Fi station (AT+CWJAP), DHCP, DNS, SNTP, HTTP server :80, MQTT client to Home Assistant</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="legend" aria-label="Legend">
+    <span><i class="sw" style="background: var(--pc)"></i>USB / console</span>
+    <span><i class="sw" style="background: var(--esp)"></i>PIC to ESP</span>
+    <span><i class="sw" style="background: var(--net)"></i>network</span>
+    <span><i class="sw" style="background: var(--gnd); opacity: .8"></i>ground (dashed)</span>
+    <span>Arrow = direction of data · dotted = reset line</span>
+  </div>
+
+  <div class="tables">
+    <section class="link">
+      <h2><i style="background: var(--pc)"></i>PC to PIC: the console</h2>
+      <p>USB-TTL adapter on COM39: a CP210x or an alternative USB-TTL, with 3.3 V logic. UART1, routed by PPS.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Adapter</th><th>PIC</th><th>Direction</th></tr></thead>
+        <tbody>
+          <tr><td>RX</td><td>RC0 · U1 TX (RC0PPS 0x20)</td><td>PIC → PC</td></tr>
+          <tr><td>TX</td><td>RC1 · U1 RX (U1RXPPS 0x11)</td><td>PC → PIC</td></tr>
+          <tr><td>GND</td><td>VSS</td><td>common ground</td></tr>
+        </tbody>
+      </table></div>
+      <p>Terminal: 115200, 8N1, no flow control, line end CR+LF, local echo off.</p>
+    </section>
+
+    <section class="link">
+      <h2><i style="background: var(--esp)"></i>PIC to ESP: the AT port</h2>
+      <p>UART2, routed by PPS. ESP-AT moves its AT port to D7/D8 (factory_param: TX 15, RX 13).</p>
+      <div class="tw"><table>
+        <thead><tr><th>PIC</th><th>D1 mini</th><th>Direction</th></tr></thead>
+        <tbody>
+          <tr><td>RB4</td><td>RST</td><td>low resets. ESP_AT_ConfigTool only drives it low and otherwise releases it; the stack's driver (ESP_Driver.h) holds it high</td></tr>
+          <tr><td>RC6 · U2 TX (RC6PPS 0x23)</td><td>D7 · GPIO13 · ESP RX</td><td>PIC → ESP</td></tr>
+          <tr><td>RC7 · U2 RX (U2RXPPS 0x17)</td><td>D8 · GPIO15 · ESP TX, 2.2k to G</td><td>ESP → PIC</td></tr>
+          <tr><td>VSS</td><td>G</td><td>common ground</td></tr>
+        </tbody>
+      </table></div>
+      <p>115200 after every reset; the stack switches to 460800 with <code>AT+UART_CUR</code>.</p>
+    </section>
+
+    <section class="link">
+      <h2><i style="background: var(--pc)"></i>D1 mini's own pins and USB</h2>
+      <p>Not used by the PIC. For flashing and diagnosis only.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Pin</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>micro-USB (CH340) → COM33</td><td>esptool, <code>FLASH_ESP_AT.cmd</code>, <code>ESP_DIAG.cmd</code></td></tr>
+          <tr><td>TX / RX · GPIO1 / GPIO3</td><td>wired to the CH340: boot ROM text at 74880, flashing</td></tr>
+          <tr><td>D4 · GPIO2</td><td>start-up log of the bootloader and AT firmware, 115200, LF line ends</td></tr>
+          <tr><td>D3 · GPIO0</td><td>low at reset = flash mode (done by the USB circuit)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="link">
+      <h2><i style="background: var(--net)"></i>ESP to the network</h2>
+      <p>Wi-Fi station, address by DHCP from the router.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Peer</th><th>Address</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>ESP</td><td>192.168.0.143</td><td>this board</td></tr>
+          <tr><td>Router</td><td>192.168.0.250</td><td>gateway, DNS, DHCP</td></tr>
+          <tr><td>Home Assistant</td><td>192.168.0.126:1883</td><td>MQTT: discovery, values, led/2-7 commands</td></tr>
+          <tr><td>Browser</td><td>http://192.168.0.143</td><td>dashboard, /v values, /t2-/t7 toggles</td></tr>
+          <tr><td>time.nist.gov</td><td>SNTP</td><td>clock</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <div class="notes">
+    <h2>Rules that matter</h2>
+    <ul>
+      <li>Never connect the D1 mini's TX/RX pins (as marked on the D1 mini PCB) to the PIC USART: these TX/RX are associated with the USB interface. For normal operation the AT command interface is on D7/D8 only.</li>
+      <li>D8 (GPIO15) must be low when the ESP resets, or it will not start from its flash: keep the 2.2k to G.</li>
+      <li>While a program holds RB4 high (the stack's driver does), the D1 mini's RESET button and esptool's USB reset do not work. ESP_AT_ConfigTool (23/11/2026 or later) only pulls RST low and otherwise releases it.</li>
+      <li>For flashing: take the PIC's wires off D7 and D8; leave RST on only while ESP_AT_ConfigTool (23/11/2026 or later) runs.</li>
+      <li>All logic is 3.3 V. The adapter must be a 3.3 V one, and all grounds are joined.</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

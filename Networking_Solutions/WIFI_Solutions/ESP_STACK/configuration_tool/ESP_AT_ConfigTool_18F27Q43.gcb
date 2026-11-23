@@ -1,0 +1,119 @@
+//--------------------------------------------------------------------------------------------------------------------------------
+// ESP-AT configuration tool - the ESP8266 (D1 mini, ESP-AT v2.3.0.0) on the PIC18F27Q43 board of ESP_18F27Q43_8266-11.gcb
+//
+// A loopback between the console and the ESP: every byte from the console (UART1) goes to the ESP (UART2), every byte from
+// the ESP goes to the console. AT commands are typed in the terminal as if it were wired to the ESP itself (115200 8N1,
+// CR LF line ends), so the ESP can be checked and set up - for example its Wi-Fi network - with nothing from the stack.
+//
+// At start the ESP is reset through RB4: its "ready" shows on the console. Expected: AT -> OK, AT+GMR -> AT version 2.3.0.0.
+// Some useful commands (see Espressif's ESP-AT command set):
+//   AT+GMR                     the firmware version
+//   AT+CWMODE=1                station mode
+//   AT+SYSSTORE=1              settings are kept in the ESP's flash
+//   AT+CWJAP="ssid","password" join a network and keep it (the stack's driver then finds the ESP on that network)
+//   AT+CIFSR                   the ESP's IP and MAC address
+//   AT+RESTORE                 back to the factory settings
+//
+// Wiring (as ..\..\hardware\18F27Q43_ESP\hardwareconfig.h, the board of ESP_18F27Q43_8266-11.gcb):
+//   Console   UART1 on RC0 (TX) and RC1 (RX): the PC's terminal, 115200
+//   ESP       UART2 on RC6 (TX, to D7 = GPIO13, the ESP's AT RX) and RC7 (RX, from D8 = GPIO15, the ESP's AT TX), 115200;
+//             RB4 to the ESP's RST (driven low to reset, otherwise released). D8 needs 2.2k to 0V0 (it must be low at the ESP's reset). D1 not connected
+//
+// This program does not include hardwareconfig.h: that file includes the Wi-Fi driver. The chip, configuration and PPS
+// below are the same as that file's.
+//
+//@author    Evan R. Venn
+//@licence   GPL
+//@date      22/11/2026
+//
+// Changes:
+//   21/11/2026  First version (Development\Project_Support\board_tests\ESP_AT.gcb): the console on UART2, the ESP on UART1
+//   22/11/2026  Recreated for the ESP_STACK board: the console on UART1 (RC0 / RC1, and RC5), the ESP on UART2 (RC6 / RC7),
+//               as hardware\18F27Q43_ESP\hardwareconfig.h
+//   23/11/2026  The ESP to console pass no longer locks up when a typed byte is waiting (it tested the console's flag)
+//               RC0 (console TX) set as an output and RC1 (console RX) as an input: no program set them before
+//               No echo from the PIC: the ESP echoes each command itself, and both on the console overran its TX
+//               The ESP's RST only driven low: released otherwise, so the D1 mini's RESET button and USB reset work
+//--------------------------------------------------------------------------------------------------------------------------------
+
+    #option explicit
+
+// ----- Chip (as hardware\18F27Q43_ESP\hardwareconfig.h)
+
+    #Chip 18F27Q43, 64
+    #Config MCLRE = EXTMCLR             // MCLR pin is reset (programmer)
+
+    // No I2C1 baud rate check message from the compiler (I2C is not used on this board)
+    #DEFINE MASKI2C1BAUDCHECKMESSAGE
+
+// ----- Serial ports
+
+    #define USART_BAUD_RATE 115200      // UART1, the console
+    #define USART2_BAUD_RATE 115200      // UART2, the ESP (ESP-AT default)
+
+    #define CONSOLE_TX      PortC.0         // UART1 TX
+    #define CONSOLE_RX      PortC.1         // UART1 RX
+    #define CONSOLE_UART_HASDATA USARTHasData
+    #define ESP_UART_HASDATA USART2HasData
+
+
+// ----- The ESP
+
+    #define ESP_RESET  PortB.4          // to the ESP's RST: driven low to reset, otherwise an input (released)
+    #define ESP_TX     PortC.6          // UART2 TX, to the ESP's RX
+    #define ESP_RX     PortC.7          // UART2 RX, from the ESP's TX
+
+    // Hardware start-up: PPS for UART1 (console) and UART2 (ESP)
+    #startup PPSInit, 85
+
+    Sub PPSInit
+        // Console: UART1 on RC0 / RC1 (and RC5)
+        U1RXPPS = 0x11          // RC1 is UART1 RX
+        RC0PPS = 0x20           // RC0 is UART1 TX
+
+        // ESP: UART2 on RC6 / RC7
+        U2RXPPS = 0x17          // RC7 is UART2 RX, from the ESP's TX
+        RC6PPS = 0x23           // RC6 is UART2 TX, to the ESP's RX
+    End Sub
+
+// ----- Program
+
+    Dir CONSOLE_TX Out
+    Dir CONSOLE_RX In
+    // The ESP's RST: only driven low; released (input), the D1 mini's 10k pulls it high. So the D1 mini's RESET button
+    // and its USB reset (esptool) still work with RB4 connected, and a 5 V PIC never drives the ESP's 3.3 V RST high
+    ESP_RESET = 0                   // the latch: low whenever the pin is an output
+    Dir ESP_RESET In                // released: the ESP runs
+    Dir ESP_TX Out
+    Dir ESP_RX In
+
+    Dim indata as Byte
+    Dim outdata as Byte
+
+
+    Wait 100 ms
+    HSerPrint "ESP-AT configuration tool: console (UART1) <-> ESP (UART2), 115200\r\n\r\n", 1
+    HSerPrint "    AT+GMR\r\n", 1
+    HSerPrint "    AT+CWMODE?\r\n", 1
+    HSerPrint "    AT+CWJAP?\r\n", 1
+    HSerPrint "    AT+CIPSTA?\r\n", 1
+    HSerPrint "    AT+SYSSTORE?\r\n", 1
+    HSerPrint "    AT+UART_DEF?\r\n", 1
+
+ 
+    // Reset the ESP: low 10 ms, then released (its "ready" follows within about 1 s)
+    Dir ESP_RESET Out
+    Wait 10 ms
+    Dir ESP_RESET In
+
+    // Pass every byte both ways. Both UARTs run at the same speed, so each byte is passed on before the next arrives
+    Do
+        If ESP_UART_HASDATA Then                    // from the ESP to the console
+            indata = U2RXB
+            U1TXB = indata
+        End If
+        If CONSOLE_UART_HASDATA Then                // from the console to the ESP (the ESP echoes it: ATE1)
+            outdata = U1RXB
+            U2TXB = outdata
+        End If
+    Loop

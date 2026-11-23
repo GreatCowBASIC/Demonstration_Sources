@@ -1,5 +1,5 @@
-    // A data logger with a real time clock and a display, on an LGT8F328P (SD_RTCLogger_ILI9341_mega328p.gcb for this
-// chip): SD_RTCLogger_mega328p.gcb with an ILI9341 (320 x 240)
+// A data logger with a real time clock and a display, on an LGT8F328P (SD_RTCLogger_ILI9341_mega328p.gcb changed for
+// this chip): SD_RTCLogger_mega328p.gcb with an ILI9341 (320 x 240)
 // that shows the clock, every second, and the data logger: the last sample, the file, lines written and lost.
 //
 // Setting the clock: on the clock screen (the menu's button 4, below), or from the serial terminal: at the start
@@ -97,9 +97,12 @@
 //               register); MenuPressed and the clock screen take one set of edges, the reading turned round
 //   17/11/2026  The clock screen's time stops once a date or time field is changed (ClockScrTick), so the time
 //               can be set: it ran on each second, and moved the value being set
+//   17/11/2026  #define AD_NO_DIDR: ReadAD10 leaves the DIDR registers alone (the AVR DIDR code added to a-d.h in
+//               r2003 made the program too large for the space below 0x7400)
+//   22/11/2026  #option IncludePath "%instdir%\AdditionalLibraries" (GCBASIC build 1679): no fixed path to the libraries
 
     #option explicit
-    #option IncludePath "C:\GCstudio\gcbasic\AdditionalLibraries"
+    #option IncludePath "%instdir%\AdditionalLibraries"
 
 // ----- Chip
 

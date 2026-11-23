@@ -94,9 +94,10 @@
 //               register); MenuPressed and the clock screen take one set of edges, the reading turned round
 //   17/11/2026  The clock screen's time stops once a date or time field is changed (ClockScrTick), so the time
 //               can be set: it ran on each second, and moved the value being set
+//   22/11/2026  #option IncludePath "%instdir%\AdditionalLibraries" (GCBASIC build 1679): no fixed path to the libraries
 
     #option explicit
-    #option IncludePath "C:\GCstudio\gcbasic\AdditionalLibraries"
+    #option IncludePath "%instdir%\AdditionalLibraries"
 
 // ----- Chip
 

@@ -39,7 +39,7 @@ controller:
 Every program finds its libraries and its board file with `#option IncludePath`, for
 example `#option IncludePath "..\..\libraries;..\hardware\18F47Q43"`: the libraries are in `Networking_Solutions\libraries`, two folders up, and the board file is in this folder set. Keep the folders where they are. The
 programs also use the libraries that come with GCBASIC, such as `millis.h`. The one exception is
-`WIZNET_STACK\WIZNET_MEGA328P_W5100-10.gcb`: it also searches `C:\GCstudio\gcbasic\AdditionalLibraries`, for the SD card
+`WIZNET_STACK\WIZNET_MEGA328P_W5100-10.gcb`: it also searches `%instdir%\AdditionalLibraries`, for the SD card
 libraries `sd_card.h`, `sd_card_avr.h` and `sd_fat.h`.
 
 ## Before you compile

@@ -18,7 +18,7 @@
 // Sockets: 0 and 1 web server (port 80, both listening, served one at a time), 2 UDP (SNTP and syslog), 3 spare
 //
 // Hardware (ENC28J60\hardware\UNO_W5100): hardwareconfig.h - Arduino Uno, Ethernet shield: W5100 CS B.2 (D10), SD CS D.4 (D4)
-// Libraries: ..\libraries\W5100_Driver.h, and, from C:\GCstudio\gcbasic\AdditionalLibraries, sd_card.h (with sd_card_avr.h) and sd_fat.h
+// Libraries: ..\libraries\W5100_Driver.h, and, from %instdir%\AdditionalLibraries, sd_card.h (with sd_card_avr.h) and sd_fat.h
 // Console: the Uno's USB serial port, COM32, 9600 8N1 (opening it resets the Uno)
 //
 //@author    Evan R. Venn
@@ -45,7 +45,7 @@
 
 // ----- Hardware: chip, pins, SPI speeds
 
-    #option IncludePath "..\..\libraries;..\hardware\UNO_W5100;C:\GCstudio\gcbasic\AdditionalLibraries"
+    #option IncludePath "..\..\libraries;..\hardware\UNO_W5100;%instdir%\AdditionalLibraries"
     #define USART_BAUD_RATE 9600
     #include <hardwareconfig.h>
 

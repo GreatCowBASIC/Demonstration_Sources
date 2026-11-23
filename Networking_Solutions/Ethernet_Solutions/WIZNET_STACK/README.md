@@ -129,7 +129,7 @@ A separate, minimal program (as test 021): the WIZnet stack does not fit the ATm
 |---|---|
 | Board | Arduino Uno (ATmega328P, 16 MHz, 5 V) with the Arduino Ethernet shield; board file `..\hardware\UNO_W5100\hardwareconfig.h` |
 | SPI | SCK B.5 (D13), MOSI B.3 (D11), MISO B.4 (D12), 4 MHz; W5100 chip select B.2 (D10), microSD chip select D.4 (D4) |
-| SD card library | `sd_card.h` (1.1, with `sd_card_avr.h`) and `sd_fat.h` (1.2) in `C:\GCstudio\gcbasic\AdditionalLibraries`, by `#option IncludePath` |
+| SD card library | `sd_card.h` (1.1, with `sd_card_avr.h`) and `sd_fat.h` (1.2) in `%instdir%\AdditionalLibraries`, by `#option IncludePath` |
 | Address | 192.168.0.129 fixed, MAC 00:1E:C0:00:00:0A, host name in syslog `wiz5100-10` |
 | Sockets | 0 and 1 web (port 80), 2 UDP (SNTP from 192.168.0.250 every 15 min, syslog to 192.168.0.245), 3 spare |
 | Console | COM32, 9600 8N1 (opening it resets the Uno); programmed by use.ini's "Arduino UNO @115200" (avrdude, COM32) |

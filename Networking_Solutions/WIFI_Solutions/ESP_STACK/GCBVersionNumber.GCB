@@ -1,7 +1,7 @@
 'GCBASIC Date Stamp Converter v1.09
         Function GCBBuildStr as string * 5 
-            GCBBuildStr="390"
+            GCBBuildStr="403"
         End Function 
         Function GCBBuildTimeStr as string * 19 
-            GCBBuildTimeStr="11-22-2026 08:24:33"
+            GCBBuildTimeStr="11-23-2026 15:50:25"
         End Function 

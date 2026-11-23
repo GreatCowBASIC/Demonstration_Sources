@@ -1,0 +1,10 @@
+'''Change1679 test: %instdir% with a folder that does not exist
+'''Expected: the warning names the expanded folder, "#option IncludePath: folder not found: <compiler folder>\NoSuchFolder", and it compiles
+#chip 16F877A, 20
+#option explicit
+#option IncludePath "%instdir%\NoSuchFolder;..\Change1661\lib1"
+#include <a_lib1.h>
+
+FromLib1
+Do
+Loop

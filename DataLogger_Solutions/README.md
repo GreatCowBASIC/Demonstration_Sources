@@ -2,8 +2,9 @@
 
 SD card data loggers for GCBASIC on an ATmega328P (Arduino Uno) and an LGT8F328P (Uno-style board).
 
-Each logger adds a line to a file on an SD card, with the date and time from a DS1307 real time clock. The display
-versions also show the clock and the logger on an ILI9341 touch screen, and they have a touch menu.
+Each logger adds a line to a file on an SD card. All but the first simple logger take the date and time from a
+DS1307 real time clock. The display versions also show the clock and the logger on an ILI9341 touch screen, and
+they have a touch menu.
 
 ## The folder
 
@@ -36,13 +37,13 @@ the time, and the screen is started again after each read.
 
 ## Before you compile
 
-- **Libraries:** these programs need `sd_card.h` (1.1), `sd_card_avr.h`, `sd_fat.h` (1.2) and `touch_4wire.h` in
-  `C:\GCstudio\gcbasic\AdditionalLibraries`. Each program finds them with
-  `#option IncludePath "C:\GCstudio\gcbasic\AdditionalLibraries"`, which needs GCBASIC build 1661 or later. If the
-  libraries are in another folder, change that line.
-- **Flash:** both finished demonstrations are close to full. The ATmega328P program keeps 1 KB for the Optiboot
-  bootloader (`#option ReserveHighProg OPTIBOOT`). The LGT8F328P program must end below 0x7400, and it has only a
-  few words to spare.
+- **Libraries:** these programs need `sd_card.h` (1.2), `sd_card_avr.h`, `sd_fat.h` (1.2) and `touch_4wire.h` in
+  `%instdir%\AdditionalLibraries` (GCBASIC's own `AdditionalLibraries` folder). Each program finds them with
+  `#option IncludePath "%instdir%\AdditionalLibraries"`, which needs GCBASIC build 1679 or later (`%instdir%` is
+  the compiler's folder, so no fixed path). If the libraries are in another folder, change that line.
+- **Flash:** both finished demonstrations are close to full. The ATmega328P program keeps 1,024 words (2 KB) at the
+  top of the flash for the bootloader (`#option ReserveHighProg OPTIBOOT`). The LGT8F328P program must end below
+  0x7400, and it has only a few words to spare (it needs `#define AD_NO_DIDR` to fit).
 
 ## Getting the finished demonstration running
 
@@ -73,7 +74,7 @@ the time, and the screen is started again after each read.
   `OK` sets the time that is shown.
 - **Drift correction:** set the drift of the DS1307 in ppm (-250 to 250; + means the clock gains). Each hour, the
   program adds up the drift and moves the seconds of the DS1307 by one second each time a whole second has built up.
-  The drift is kept in the battery-backed RAM of the DS1307. Measure it over a day or more: ppm = seconds gained /
+  The drift is kept in the battery-backed RAM of the DS1307. Measure it over a week or more: ppm = seconds gained /
   seconds gone x 1000000.
 - **No DS1307:** the screen shows "No clock" where the time goes, and the program stops. The program checks the I2C
   pull-ups first, so a missing clock board is found at once.

@@ -18,11 +18,11 @@ lines and pin `#define` lines changed.
 | `GCBASICLibraries\ch376_sd.h` | the SD card methods (the sd_card.h and sd_fat.h names, codes and variables) on the CH376 |
 | `GCBASICLibraries\ch376.h` | the CH376 itself: its interface and its own file calls. `ch376_sd.h` includes it |
 
-All the programs are for the PIC18F27Q43. They look for the libraries first in `C:\GCstudio\gcbasic\AdditionalLibraries`, then in
+All the programs are for the PIC18F27Q43. They look for the libraries first in `%instdir%\AdditionalLibraries` (GCBASIC's own `AdditionalLibraries` folder), then in
 the `GCBASICLibraries` folder here:
 
-- the data loggers: `#option IncludePath "C:\GCstudio\gcbasic\AdditionalLibraries;GCBASICLibraries"`
-- the test programs: `#option IncludePath "C:\GCstudio\gcbasic\AdditionalLibraries;..\GCBASICLibraries"`
+- the data loggers: `#option IncludePath "%instdir%\AdditionalLibraries;GCBASICLibraries"`
+- the test programs: `#option IncludePath "%instdir%\AdditionalLibraries;..\GCBASICLibraries"`
 
 A copy of `ch376.h` or `ch376_sd.h` in `AdditionalLibraries` is used before the one in `GCBASICLibraries`. The
 SPI probe needs no library.

@@ -17,10 +17,11 @@
 //   09/11/2026  First version
 //   10/11/2026  The results on the screen as well as the console; a tap on them starts again (it was 3 s)
 //   10/11/2026  The results as the four constants TOUCH_RAW_X20, X220, Y20 and Y220 the main program uses
+//   22/11/2026  #option IncludePath "%instdir%\AdditionalLibraries" (GCBASIC build 1679): no fixed path to the libraries
 //--------------------------------------------------------------------------------------------------------------------------------
 
     #option explicit
-    #option IncludePath "C:\GCstudio\gcbasic\AdditionalLibraries"
+    #option IncludePath "%instdir%\AdditionalLibraries"
 
 // ----- Chip
 

@@ -1,0 +1,46 @@
+#Chip 18F27Q43, 64
+    #Config FEXTOSC = OFF               // no external oscillator
+    #Config RSTOSC = HFINTOSC_64MHZ     // internal oscillator, 64 MHz
+    #Config MCLRE = EXTMCLR             // MCLR pin is reset (programmer)
+    #Config WDTE = OFF
+    #Config LVP = OFF
+    #Config BOREN = OFF
+    #Config STVREN = ON
+    #Config XINST = OFF
+    #Config PPS1WAY = OFF               // PPS may be set more than once
+
+    // No I2C1 baud rate check message from the compiler (I2C is not used on this board)
+    #DEFINE MASKI2C1BAUDCHECKMESSAGE
+
+    #define USART1_BAUD_RATE 115200
+    #define USART_BLOCKING
+
+    #define USART2_BAUD_RATE 115200
+    #define USART2_BLOCKING
+
+ 
+    // Hardware start-up. Only one #startup is allowed in a program, so all early set-up is here
+    #startup PPSInit, 85
+
+    Sub PPSInit
+        // Console: UART1 on RC0 / RC1 (and RC5)
+        U1RXPPS = 0x11          // RC1 is UART1 RX
+        RC0PPS = 0x20           // RC0 is UART1 TX
+
+        // ESP: UART2 on RC6 / RC7
+        U2RXPPS = 0x17          // RC7 is UART2 RX, from the ESP's TX
+        RC6PPS = 0x23           // RC6 is UART2 TX, to the ESP's RX
+    End Sub   
+
+
+    Do
+
+        If {USART_1_INFLAG} Then
+            {USART_2_OUTREGISTER} = {USART_1_INREGISTER}
+        End If
+
+        If {USART_2_INFLAG} Then
+            {USART_1_OUTREGISTER} = {USART_2_INREGISTER}
+        End If
+
+    Loop

@@ -39,7 +39,7 @@
 //--------------------------------------------------------------------------------------------------------------------------------
 
     #option explicit
-    #option IncludePath "C:\GCstudio\gcbasic\AdditionalLibraries;..\GCBASICLibraries"
+    #option IncludePath "%instdir%\AdditionalLibraries;..\GCBASICLibraries"
 
 // ----- Chip (the set-up of the ENC28J60 18F47Q43 rig)
 

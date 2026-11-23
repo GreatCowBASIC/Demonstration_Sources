@@ -8,7 +8,7 @@
 // samples loses no sample. With no card it tries again at each sample. When samples were lost, a
 // "Restarted" line goes into the file before the next sample, and the seconds show the gap.
 //
-// The same program as CH376_SPI_DataLogger_18F27Q43.gcb: only the chip set-up and the include lines differ
+// The same program as CH376_SPI_DataLogger_18F27Q43.gcb (CH376_SDCard_Solutions): only the chip set-up and the include lines differ
 // (sd_card.h and sd_fat.h, with sd_card.h's AVR shim sd_card_avr.h, in place of ch376_sd.h).
 // The file name must be 8.3 (8 characters, a dot, 3 characters): sd_fat.h makes no long names, so
 // "DATALOGGER.TXT" would not fit. The files are dated 2026-01-01 00:00 (FatDate / FatTime): the shield's DS1307
@@ -31,9 +31,10 @@
 //   09/11/2026  #option ReserveHighProg OPTIBOOT: a program too large for the space below the bootloader is
 //               a compile error, not a programming failure that overwrites the bootloader
 //   09/11/2026  The drive is started with FatInit() (sd_fat.h 1.2): SDCInit and FatMount in one call
+//   22/11/2026  #option IncludePath "%instdir%\AdditionalLibraries" (GCBASIC build 1679): no fixed path to the libraries
 
     #option explicit
-    #option IncludePath "C:\GCstudio\gcbasic\AdditionalLibraries"
+    #option IncludePath "%instdir%\AdditionalLibraries"
 
 // ----- Chip
 

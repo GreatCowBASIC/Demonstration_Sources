@@ -22,10 +22,11 @@
 //   09/11/2026  First version: CH376_SPI_Test_18F27Q43.gcb with sd_card.h and sd_fat.h in place of ch376_sd.h
 //   09/11/2026  #option ReserveHighProg OPTIBOOT: a program too large for the space below the bootloader is
 //               a compile error, not a programming failure that overwrites the bootloader
+//   22/11/2026  #option IncludePath "%instdir%\AdditionalLibraries" (GCBASIC build 1679): no fixed path to the libraries
 //--------------------------------------------------------------------------------------------------------------------------------
 
     #option explicit
-    #option IncludePath "C:\GCstudio\gcbasic\AdditionalLibraries"
+    #option IncludePath "%instdir%\AdditionalLibraries"
 
 // ----- Chip
 

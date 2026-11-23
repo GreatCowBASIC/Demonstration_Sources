@@ -1,0 +1,15 @@
+'''Change1679 test: %instdir% in #option IncludePath - the compiler's own folder (build 1679)
+'''#option IncludePath expands the tool variables, so a library folder beside the compiler is found on any install.
+'''Expected: compiles; sd_card.h and sd_card_avr.h come from <compiler folder>\AdditionalLibraries
+#chip mega328p, 16
+#option explicit
+#option IncludePath "%instdir%\AdditionalLibraries"
+#define SDC_SCK      PortB.5
+#define SDC_DO       PortB.3
+#define SDC_DI       PortB.4
+#define SDC_CS       PortB.2
+#include <sd_card.h>
+
+If SDCInit() = SDC_OK Then PortD = 1
+Do
+Loop

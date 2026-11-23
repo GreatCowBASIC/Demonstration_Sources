@@ -1,0 +1,14 @@
+'''Change1679 test: the variable name in capitals, after a relative folder
+'''Expected: compiles, the same code as IncludePath_InstDir.gcb
+#chip mega328p, 16
+#option explicit
+#option IncludePath "..\Change1661\lib1;%INSTDIR%\AdditionalLibraries"
+#define SDC_SCK      PortB.5
+#define SDC_DO       PortB.3
+#define SDC_DI       PortB.4
+#define SDC_CS       PortB.2
+#include <sd_card.h>
+
+If SDCInit() = SDC_OK Then PortD = 1
+Do
+Loop

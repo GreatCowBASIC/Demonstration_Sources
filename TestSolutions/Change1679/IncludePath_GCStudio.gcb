@@ -1,0 +1,14 @@
+'''Change1679 test: %GCSTUDIO_INSTALL_PATH% in #option IncludePath - the folder above the compiler's
+'''Expected: compiles, the same code as IncludePath_InstDir.gcb
+#chip mega328p, 16
+#option explicit
+#option IncludePath "%GCSTUDIO_INSTALL_PATH%\gcbasic\AdditionalLibraries"
+#define SDC_SCK      PortB.5
+#define SDC_DO       PortB.3
+#define SDC_DI       PortB.4
+#define SDC_CS       PortB.2
+#include <sd_card.h>
+
+If SDCInit() = SDC_OK Then PortD = 1
+Do
+Loop

@@ -38,7 +38,7 @@
 //   09/11/2026  The drive is started with FatInit() (ch376_sd.h 0.2): SDCInit and FatMount in one call
 
     #option explicit
-    #option IncludePath "C:\GCstudio\gcbasic\AdditionalLibraries;GCBASICLibraries"
+    #option IncludePath "%instdir%\AdditionalLibraries;GCBASICLibraries"
 
 // ----- Chip (the set-up of the ENC28J60 18F47Q43 rig)
 
