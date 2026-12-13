@@ -1,0 +1,79 @@
+// Change 1690: Result = Value + Result and Result = Value - Result on chips without addwfc (12/14-bit core).
+// The high bytes of Result were overwritten with Value before they were added.
+// Expected: Passed: 7  Failed: 0
+#chip 16F877A, 20
+#option Explicit
+#define USART_BAUD_RATE 9600
+#define USART_TX_BLOCKING
+
+Dim WordValue, WordResult as Word
+Dim LongValue, LongResult as Long
+Dim SysTestBigValue, SysTestBigResult as ULongInt
+Dim PassCount, FailCount as Byte
+
+PassCount = 0
+FailCount = 0
+
+WordValue = 390 : WordResult = 300
+WordResult = WordValue + WordResult
+CheckWord WordResult, 690
+
+WordValue = 1000 : WordResult = 300
+WordResult = WordValue - WordResult
+CheckWord WordResult, 700
+
+LongValue = 100000 : LongResult = 70000
+LongResult = LongValue + LongResult
+CheckLong LongResult, 170000
+
+LongValue = 100000 : LongResult = 70000
+LongResult = LongValue - LongResult
+CheckLong LongResult, 30000
+
+SysTestBigValue = 390 : SysTestBigResult = 0
+Repeat 10
+  SysTestBigResult = SysTestBigValue + SysTestBigResult
+End Repeat
+CheckLong [Long]SysTestBigResult, 3900
+
+SysTestBigValue = 100000 : SysTestBigResult = 70000
+SysTestBigResult = SysTestBigValue - SysTestBigResult
+CheckLong [Long]SysTestBigResult, 30000
+
+SysTestBigValue = 0x1FFFF : SysTestBigResult = 0x100FF
+SysTestBigResult = SysTestBigValue + SysTestBigResult
+CheckLong [Long]SysTestBigResult, 0x300FE
+
+HSerPrint "Passed: "
+HSerPrint PassCount
+HSerPrint "  Failed: "
+HSerPrint FailCount
+HSerPrintCRLF
+Do
+Loop
+
+Sub CheckWord (In ActualWord as Word, In ExpectedWord as Word)
+  HSerPrint ActualWord
+  If ActualWord = ExpectedWord Then
+    HSerPrint " PASS"
+    PassCount++
+  Else
+    HSerPrint " FAIL expected "
+    HSerPrint ExpectedWord
+    FailCount++
+  End If
+  HSerPrintCRLF
+End Sub
+
+Sub CheckLong (In ActualLong as Long, In ExpectedLong as Long)
+  HSerPrint ActualLong
+  If ActualLong = ExpectedLong Then
+    HSerPrint " PASS"
+    PassCount++
+  Else
+    HSerPrint " FAIL expected "
+    HSerPrint ExpectedLong
+    FailCount++
+  End If
+  HSerPrintCRLF
+End Sub
