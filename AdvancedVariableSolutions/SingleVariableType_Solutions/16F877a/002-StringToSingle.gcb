@@ -12,6 +12,10 @@ See https://www.h-schmidt.net/FloatConverter/IEEE754.html
     #DEFINE USART_TX_BLOCKING
     #DEFINE USART_DELAY OFF
 
+    //! Size of the string the compiler creates to join strings in a print, such as "Single   : " + SingleToString(Ans).
+    //! Without it the compiler sizes that string for the text in quotes only, and the joined string overwrites StrNum.
+    #DEFINE SYSDEFAULTCONCATSTRING 40
+
 
 // *****************************************************************************************************
 

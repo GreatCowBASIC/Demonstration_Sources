@@ -1,0 +1,21 @@
+// Change 1689: a source comment between a skip and a return must not hide the skip.
+// SkipTestValue is in a banked location, so the return needs banksel 0. Expected: the banksel goes in front of the skip.
+#chip 18F16Q20
+#option Explicit
+
+Dim SkipTestValue as Byte at 0x1480
+Dim SkipTestResult as Byte
+
+SkipTestValue = 5
+CheckSkipValue
+Do
+Loop
+
+Sub CheckSkipValue
+  SkipTestResult = 0
+  movf SkipTestValue, F
+  'Exit if zero
+  btfsc STATUS, Z
+  Exit Sub
+  SkipTestResult = 1
+End Sub
