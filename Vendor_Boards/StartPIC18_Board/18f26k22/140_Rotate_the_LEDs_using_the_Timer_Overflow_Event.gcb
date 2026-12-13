@@ -75,7 +75,8 @@ Dim TIMEOUT As Byte
 '     For this we need the following:
 '       Prescaler
 '           1:64
-InitTimer0 Osc, PRE0_64
+'       At 16 MHz: Fosc/4 = 4 MHz, / 64 = 62500 counts per second, so preload 65536 - 62500 = 3036 (0x0BDC) for 1 second
+InitTimer0 Osc, PS0_64
 '     Start the Timer
 StartTimer 0
 

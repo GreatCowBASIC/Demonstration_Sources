@@ -102,7 +102,9 @@ Sub InitMotorControl
 
     'Add a handler for the interrupt
     On Interrupt Timer0Overflow Call PWMHandler
-    InitTimer0(Osc,  PRE0_1 )
+    'No prescaler: the 8-bit Timer0 overflows every 256 instruction cycles (15.6 kHz at 16 MHz),
+    'so the 100 step PWM period is 156 Hz
+    InitTimer0(Osc, PS0_1)
     StartTimer 0
 
 End Sub
