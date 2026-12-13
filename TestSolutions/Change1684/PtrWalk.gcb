@@ -1,0 +1,119 @@
+' Pointer proof suite - PtrWalk: walk buffers with *Ptr++ and Ptr += StepCount (MemSet, MemCopy, MemCompare).
+' Stands in for sd.h streaming a sector into a buffer. All walking is in the main program, so this test does not
+' depend on pointer parameters (PtrParam tests those).
+' Expected: TestResult = PTR_PASS (0x55), FailedCheck = 0.
+' Semantics this test assumes:
+'   - *Ptr++ = Value stores, then moves the pointer on one element (decision 0a);
+'   - Value = *Ptr++ reads, then moves the pointer on one element (the same expansion on the read side);
+'   - Ptr -= StepCount moves back (the counterpart of +=; drop checks 9-10 if -= is not supported).
+#chip 18F46K22, 64
+#option explicit
+#define ENABLE1684
+#include "PtrCheck.h"
+
+#define BUFFER_LENGTH 16
+
+Dim SourceBuffer(BUFFER_LENGTH) As Byte
+Dim DestBuffer(BUFFER_LENGTH) As Byte
+Dim SourcePtr As Byte Pointer
+Dim DestPtr As Byte Pointer
+Dim BufferIndex As Byte
+Dim MismatchCount As Byte
+Dim StepCount As Byte
+Dim ReadValue As Byte
+Dim SumValue As Word
+
+TestStart
+
+' Guard byte: element BUFFER_LENGTH is past the 16 bytes walked, and must never change
+DestBuffer(BUFFER_LENGTH) = 0x99
+
+' MemSet: fill DestBuffer(0..15) with 0xA5
+DestPtr = @DestBuffer
+Repeat BUFFER_LENGTH
+    *DestPtr++ = 0xA5
+End Repeat
+MismatchCount = 0
+For BufferIndex = 0 To BUFFER_LENGTH - 1
+    If DestBuffer(BufferIndex) <> 0xA5 Then
+        MismatchCount = MismatchCount + 1
+    End If
+Next
+CheckByte 1, MismatchCount, 0
+' 2: the pointer ends one element past the last byte written
+CheckWord 2, DestPtr, @DestBuffer + BUFFER_LENGTH
+' 3: the guard byte is untouched
+CheckByte 3, DestBuffer(BUFFER_LENGTH), 0x99
+
+' MemCopy: SourceBuffer -> DestBuffer, both pointers moving in one statement
+For BufferIndex = 0 To BUFFER_LENGTH - 1
+    SourceBuffer(BufferIndex) = BufferIndex + 0x30
+Next
+SourcePtr = @SourceBuffer
+DestPtr = @DestBuffer
+Repeat BUFFER_LENGTH
+    *DestPtr++ = *SourcePtr++
+End Repeat
+MismatchCount = 0
+For BufferIndex = 0 To BUFFER_LENGTH - 1
+    If DestBuffer(BufferIndex) <> BufferIndex + 0x30 Then
+        MismatchCount = MismatchCount + 1
+    End If
+Next
+CheckByte 4, MismatchCount, 0
+CheckByte 5, DestBuffer(BUFFER_LENGTH), 0x99
+
+' MemCompare: equal buffers, then one changed byte
+SourcePtr = @SourceBuffer
+DestPtr = @DestBuffer
+MismatchCount = 0
+Repeat BUFFER_LENGTH
+    If *SourcePtr <> *DestPtr Then
+        MismatchCount = MismatchCount + 1
+    End If
+    SourcePtr += 1
+    DestPtr += 1
+End Repeat
+CheckByte 6, MismatchCount, 0
+
+DestBuffer(9) = 0
+SourcePtr = @SourceBuffer
+DestPtr = @DestBuffer
+MismatchCount = 0
+Repeat BUFFER_LENGTH
+    If *SourcePtr <> *DestPtr Then
+        MismatchCount = MismatchCount + 1
+    End If
+    SourcePtr += 1
+    DestPtr += 1
+End Repeat
+CheckByte 7, MismatchCount, 1
+
+' 8: step by a variable count: sum elements 0, 2, 4 ... 14 = 8 * 0x30 + (0 + 2 + ... + 14) = 384 + 56 = 440
+StepCount = 2
+SourcePtr = @SourceBuffer
+SumValue = 0
+Repeat 8
+    SumValue = SumValue + *SourcePtr
+    SourcePtr += StepCount
+End Repeat
+CheckWord 8, SumValue, 440
+
+' 9: move back one element: from one past the end (16) to element 15
+SourcePtr -= 1
+ReadValue = *SourcePtr
+CheckByte 9, ReadValue, 0x3F
+' 10: move back by a variable count: element 15 - 2 = 13
+SourcePtr -= StepCount
+ReadValue = *SourcePtr
+CheckByte 10, ReadValue, 0x3D
+
+' 11-13: read with post-increment: two reads give elements 0 and 1, and the pointer ends at element 2
+SourcePtr = @SourceBuffer
+ReadValue = *SourcePtr++
+CheckByte 11, ReadValue, 0x30
+ReadValue = *SourcePtr++
+CheckByte 12, ReadValue, 0x31
+CheckWord 13, SourcePtr, @SourceBuffer + 2
+
+TestFinish

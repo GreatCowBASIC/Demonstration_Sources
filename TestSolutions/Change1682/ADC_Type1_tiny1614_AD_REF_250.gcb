@@ -1,0 +1,12 @@
+#chip tiny1614, 16
+
+'Change 1682 test: AVRDX type 1 (tinyAVR 0/1-series) internal reference.
+'Expect: compiles and assembles with no warnings. 2.5 V internal reference
+'(VREF_CTRLA ADC0REFSEL + ADC0_CTRLC INTREF); ReadAD10 returns 0..1023.
+
+#define AD_REF_SOURCE AD_REF_250
+
+Dim ADReading As Word
+Do
+  ADReading = ReadAD10(AIN1)
+Loop

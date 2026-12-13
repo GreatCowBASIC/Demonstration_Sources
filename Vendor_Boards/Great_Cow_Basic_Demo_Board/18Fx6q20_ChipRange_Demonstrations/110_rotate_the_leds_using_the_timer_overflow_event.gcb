@@ -40,6 +40,7 @@
     Bit#:  -7---6---5---4---3---2---1---0---
     IO:    LED-LED-LED-LED------^-----------
     --------------------------VDDIO2-------- You must apply correct Voltage
+*/
 
 
 // Define constants to make things easier. We can reuse these at any time.

@@ -1,0 +1,10 @@
+' Change 1683: a declared variable called SynErr compiles as before.
+' Expected (build 1683): compiles with no error or warning; the same asm as build 1682.
+#chip 18F46K22, 64
+#option explicit
+Dim ResultValue As Byte
+Dim SynErr As Byte
+SynErr = 5
+ResultValue = SynErr + 1
+Do
+Loop

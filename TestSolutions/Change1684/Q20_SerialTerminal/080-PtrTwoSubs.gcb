@@ -1,0 +1,92 @@
+' Serial terminal version for the 18F16Q20 of ProofSuite\PtrTwoSubs.gcb - made by Tools\make_q20_serial_tests.py.
+' Pointer proof suite - PtrTwoSubs: pointers with the same name in different subs must be separate.
+' Today an array parameter's address is kept in one global Word, Sys<Name>Handler, named only from the parameter
+' name. If pointers reuse that unchanged, two subs with a local pointer called WorkPtr (or a parameter called
+' DestPtr) share one handler, and a call from one to the other moves the caller's pointer.
+' Expected on the serial terminal (9600 8N1, TX on RB7): every check PASS, then RESULT: PASS.
+#chip 18F16Q20, 64
+#option explicit
+#define ENABLE1684
+#include "PtrCheckSerial.h"
+
+#define HALF_LENGTH 4
+
+Dim LowBuffer(HALF_LENGTH) As Byte
+Dim HighBuffer(HALF_LENGTH) As Byte
+Dim OuterBuffer(HALF_LENGTH) As Byte
+Dim InnerBuffer(HALF_LENGTH) As Byte
+Dim BufferIndex As Byte
+Dim MismatchCount As Byte
+
+TestTitle "PtrTwoSubs"
+TestStart
+
+' Guard bytes past the four bytes each sub writes
+LowBuffer(HALF_LENGTH) = 0x99
+HighBuffer(HALF_LENGTH) = 0x99
+OuterBuffer(HALF_LENGTH) = 0x99
+InnerBuffer(HALF_LENGTH) = 0x99
+
+' 1-4: local pointers. FillLow writes two bytes, calls FillHigh (its own WorkPtr), then writes two more.
+FillLow
+MismatchCount = 0
+For BufferIndex = 0 To HALF_LENGTH - 1
+    If LowBuffer(BufferIndex) <> 0x11 Then
+        MismatchCount = MismatchCount + 1
+    End If
+    If HighBuffer(BufferIndex) <> 0x22 Then
+        MismatchCount = MismatchCount + 1
+    End If
+Next
+CheckByte 1, MismatchCount, 0
+CheckByte 2, LowBuffer(HALF_LENGTH), 0x99
+CheckByte 3, HighBuffer(HALF_LENGTH), 0x99
+
+' 4-6: parameters with the same name. FillOuter(DestPtr) writes two bytes, calls FillInner(DestPtr), then two more.
+FillOuter @OuterBuffer
+MismatchCount = 0
+For BufferIndex = 0 To HALF_LENGTH - 1
+    If OuterBuffer(BufferIndex) <> 0x33 Then
+        MismatchCount = MismatchCount + 1
+    End If
+    If InnerBuffer(BufferIndex) <> 0x44 Then
+        MismatchCount = MismatchCount + 1
+    End If
+Next
+CheckByte 4, MismatchCount, 0
+CheckByte 5, OuterBuffer(HALF_LENGTH), 0x99
+CheckByte 6, InnerBuffer(HALF_LENGTH), 0x99
+
+TestFinish
+
+Sub FillLow
+    Dim WorkPtr As Byte Pointer
+    WorkPtr = @LowBuffer
+    *WorkPtr++ = 0x11
+    *WorkPtr++ = 0x11
+    FillHigh
+    *WorkPtr++ = 0x11
+    *WorkPtr++ = 0x11
+End Sub
+
+Sub FillHigh
+    Dim WorkPtr As Byte Pointer
+    WorkPtr = @HighBuffer
+    Repeat HALF_LENGTH
+        *WorkPtr++ = 0x22
+    End Repeat
+End Sub
+
+Sub FillOuter(In DestPtr As Byte Pointer)
+    *DestPtr++ = 0x33
+    *DestPtr++ = 0x33
+    FillInner @InnerBuffer
+    *DestPtr++ = 0x33
+    *DestPtr++ = 0x33
+End Sub
+
+Sub FillInner(In DestPtr As Byte Pointer)
+    Repeat HALF_LENGTH
+        *DestPtr++ = 0x44
+    End Repeat
+End Sub

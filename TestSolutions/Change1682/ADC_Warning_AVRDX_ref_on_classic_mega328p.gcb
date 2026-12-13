@@ -1,0 +1,13 @@
+#chip mega328p, 16
+
+'Change 1682 test: an AVRDX-only reference name used on a classic AVR.
+'Expect: compiles and assembles with ONE warning
+'("AD_REF_... are for AVRDX chips only ... VDD is used."); VDD is used.
+'Before this change no reference bits were set (the AREF pin was selected).
+
+#define AD_REF_SOURCE AD_REF_110
+
+Dim ADReading As Word
+Do
+  ADReading = ReadAD10(AN0)
+Loop

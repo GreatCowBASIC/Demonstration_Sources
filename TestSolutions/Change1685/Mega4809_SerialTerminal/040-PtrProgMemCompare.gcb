@@ -1,0 +1,92 @@
+' Serial terminal version for the mega4809 Curiosity Nano of ProofSuite\PtrProgMemCompare.gcb - made by Tools\make_q20_serial_tests.py.
+' Pointer proof suite - PtrProgMemCompare: @DataName used beside a ProgMem pointer - passed straight to a ProgMem
+' pointer parameter, compared with the pointer, and in a calculation with it. On AVR @DataName is a word address and
+' a ProgMem pointer holds a byte address: the compiler converts @DataName in these places (build 1685).
+' Expected on the serial terminal (9600 8N1, the Nano's USB virtual COM port): every check PASS, then RESULT: PASS.
+
+#chip mega4809
+#option explicit
+#define ENABLE1684
+
+#include "PtrCheckSerial.h"
+
+Dim TextPtr As Byte ProgMem Pointer
+Dim NumberPtr As Word ProgMem Pointer
+Dim ByteTotal As Word
+Dim StepCount As Byte
+Dim CountedBytes As Byte
+
+TestTitle "PtrProgMemCompare"
+TestStart
+
+' 1: @DataName passed straight to a function's ProgMem pointer parameter
+ByteTotal = SumBytes( @ByteBlock, 4 )
+CheckWord 1, ByteTotal, 256
+
+' 2: @DataName passed straight to a sub's ProgMem pointer parameter (a statement, no brackets)
+CountToZero @ZeroEndedBlock, CountedBytes
+CheckByte 2, CountedBytes, 3
+
+' 3: compare the pointer with @DataName - walk ByteBlock until the pointer reaches the next DATA block
+TextPtr = @ByteBlock
+StepCount = 0
+Do
+    TextPtr += 1
+    StepCount = StepCount + 1
+    If TextPtr = @ZeroEndedBlock Then Exit Do
+    If StepCount = 50 Then Exit Do
+Loop
+CheckByte 3, StepCount, 6
+
+' 4: compare with @DataName plus an offset
+TextPtr = @ByteBlock
+TextPtr += 2
+StepCount = 0
+If TextPtr = @ByteBlock + 2 Then StepCount = 1
+CheckByte 4, StepCount, 1
+
+' 5: a calculation - how many bytes the pointer has moved
+TextPtr = @ByteBlock
+TextPtr += 5
+ByteTotal = TextPtr - @ByteBlock
+CheckWord 5, ByteTotal, 5
+
+' 6: a Word ProgMem pointer compared with @DataName
+NumberPtr = @WordBlock
+StepCount = 0
+If NumberPtr = @WordBlock Then StepCount = 1
+CheckByte 6, StepCount, 1
+
+TestFinish
+
+Function SumBytes ( In BlockPtr As Byte ProgMem Pointer, In ByteCount As Byte ) As Word
+    SumBytes = 0
+    Repeat ByteCount
+        SumBytes = SumBytes + *BlockPtr++
+    End Repeat
+End Function
+
+Sub CountToZero ( In BlockPtr As Byte ProgMem Pointer, Out ByteCount As Byte )
+    Dim CharValue As Byte
+    ByteCount = 0
+    CharValue = *BlockPtr++
+    Do While CharValue <> 0
+        ByteCount = ByteCount + 1
+        CharValue = *BlockPtr++
+    Loop
+End Sub
+
+' Six bytes - an even number, so there is no padding byte before the next block on PIC18 and AVR
+DATA ByteBlock As Byte
+    1, 2, 3, 250
+    "AB"
+End DATA
+
+DATA ZeroEndedBlock As Byte
+    "XYZ"
+    0
+End DATA
+
+DATA WordBlock As Word
+    0x1234, 0x0567
+End DATA

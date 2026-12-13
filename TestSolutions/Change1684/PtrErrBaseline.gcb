@@ -1,0 +1,14 @@
+#SKIPTEST
+' Pointer proof suite - PtrErrBaseline: pointers are not supported on 12-bit (baseline) PIC chips.
+' Expected: Error: BYTEPTR is a pointer: pointers are not supported on 12-bit (baseline) PIC chips
+#chip 12F509, 4
+#option explicit
+#define ENABLE1684
+
+Dim TargetByte As Byte
+Dim BytePtr As Byte Pointer
+
+BytePtr = @TargetByte
+
+Do
+Loop

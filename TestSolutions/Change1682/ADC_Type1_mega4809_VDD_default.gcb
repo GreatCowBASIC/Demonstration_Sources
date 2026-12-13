@@ -1,0 +1,9 @@
+#chip mega4809, 16
+
+'Change 1682 test: AVRDX type 1 (megaAVR 0-series), default reference (VDD).
+'Expect: compiles and assembles with no warnings. ReadAD10 returns 0..1023.
+
+Dim ADReading As Word
+Do
+  ADReading = ReadAD10(AIN1)
+Loop

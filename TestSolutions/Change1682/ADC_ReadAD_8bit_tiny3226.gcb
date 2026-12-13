@@ -1,0 +1,10 @@
+#chip tiny3226, 20
+
+'Change 1682 test: 8-bit ReadAD on an AVRDX chip.
+'Expect: compiles and assembles with no warnings. ReadAD returns ReadAD10 \ 4
+'(shift, not a 16-bit divide), so the divide routine is not pulled in.
+
+Dim ADByte As Word
+Do
+  ADByte = ReadAD(AIN1)
+Loop

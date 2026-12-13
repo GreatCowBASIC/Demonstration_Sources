@@ -1,0 +1,70 @@
+' Pointer proof suite - PtrScalar: reach the bytes of a Word and a Long through @var.
+' Stands in for sd.h filling FATFileStart (Long) and FATFileSize from bytes read off the card.
+' Expected: TestResult = PTR_PASS (0x55), FailedCheck = 0.
+' Assumes a Word / Long is stored low byte first, in consecutive bytes. If checks 1-6 fail on a chip while the
+' other tests pass, look at how that chip allocates multi-byte variables before blaming the pointer code.
+#chip 18F46K22, 64
+#option explicit
+#define ENABLE1684
+#include "PtrCheck.h"
+
+Dim TargetLong As Long
+Dim TargetWord As Word
+Dim RecordBuffer(32) As Byte
+Dim BytePtr As Byte Pointer
+Dim SourcePtr As Byte Pointer
+Dim WordPtr As Word Pointer
+Dim ReadValue As Byte
+Dim ReadWord As Word
+
+TestStart
+
+' 1: build a Long one byte at a time, low byte first
+TargetLong = 0
+BytePtr = @TargetLong
+*BytePtr++ = 0x78
+*BytePtr++ = 0x56
+*BytePtr++ = 0x34
+*BytePtr++ = 0x12
+CheckLong 1, TargetLong, 0x12345678
+
+' 2-3: read the two bytes of a Word
+TargetWord = 0xBEEF
+BytePtr = @TargetWord
+ReadValue = *BytePtr
+CheckByte 2, ReadValue, 0xEF
+ReadValue = BytePtr(1)
+CheckByte 3, ReadValue, 0xBE
+
+' 4: write a Word through a Word pointer
+WordPtr = @TargetWord
+*WordPtr = 0x1234
+CheckWord 4, TargetWord, 0x1234
+
+' 5-6: the two halves of a Long through a Word pointer
+TargetLong = 0x12345678
+WordPtr = @TargetLong
+ReadWord = *WordPtr
+CheckWord 5, ReadWord, 0x5678
+WordPtr(1) = 0xCAFE
+CheckLong 6, TargetLong, 0xCAFE5678
+
+' 7: copy a 4-byte field from a directory record into a Long, as sd.h does for the start cluster
+'    (bytes 26..29 of the record hold 0x78 0x56 0x34 0x12). Uses @Name + offset, which works today.
+RecordBuffer(26) = 0x78
+RecordBuffer(27) = 0x56
+RecordBuffer(28) = 0x34
+RecordBuffer(29) = 0x12
+RecordBuffer(30) = 0
+TargetLong = 0
+SourcePtr = @RecordBuffer + 26
+BytePtr = @TargetLong
+Repeat 4
+    *BytePtr++ = *SourcePtr++
+End Repeat
+CheckLong 7, TargetLong, 0x12345678
+
+' 8: the copy read only the four field bytes; the next record byte is unchanged
+CheckByte 8, RecordBuffer(30), 0
+
+TestFinish

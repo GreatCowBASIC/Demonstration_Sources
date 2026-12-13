@@ -1,0 +1,12 @@
+#chip mega4809, 16
+
+'Change 1682 test: a reference the chip does not have (2.048 V on a type 1 chip).
+'Expect: compiles and assembles with ONE warning
+'("AD_REF_SOURCE is not available on this chip ... VDD is used.").
+
+#define AD_REF_SOURCE AD_REF_2048
+
+Dim ADReading As Word
+Do
+  ADReading = ReadAD10(AIN1)
+Loop

@@ -16,7 +16,7 @@
 ' This is the Default value, not required.
 #DEFINE GLCD_TYPE GLCD_TYPE_KS0108
 'The constant is required to support OLED fonts
-#DEFINE GLCD_OLED_FONT
+// #DEFINE GLCD_OLED_FONT
 'The constant to disable the large fontset.
 #DEFINE GLCD_Disable_OLED_FONT2
 

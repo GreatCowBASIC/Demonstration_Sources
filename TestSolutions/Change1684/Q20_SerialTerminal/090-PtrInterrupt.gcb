@@ -1,0 +1,87 @@
+' Serial terminal version for the 18F16Q20 of ProofSuite\PtrInterrupt.gcb - made by Tools\make_q20_serial_tests.py.
+' Pointer proof suite - PtrInterrupt: a pointer walked in the main program while an interrupt walks a pointer of its
+' own. Both use the same indirect registers (FSR0 on PIC18 and enhanced 16F, FSR on legacy 16F, X on AVR). The
+' interrupt context save must keep them, or the main program's writes land in the wrong place.
+' Expected on the serial terminal (9600 8N1, TX on RB7): every check PASS, then RESULT: PASS.
+#chip 18F16Q20, 64
+#option explicit
+#define ENABLE1684
+#include "PtrCheckSerial.h"
+
+#define BUFFER_LENGTH 16
+#define PASS_COUNT 120
+
+Dim MainBuffer(BUFFER_LENGTH) As Byte
+Dim TickBuffer(8) As Byte
+Dim MainPtr As Byte Pointer
+Dim TickPtr As Byte Pointer
+Dim TickCount As Word
+Dim PassNumber As Byte
+Dim BufferIndex As Byte
+Dim MismatchCount As Byte
+Dim ReadValue As Byte
+
+TestTitle "PtrInterrupt"
+TestStart
+
+TickCount = 0
+TickPtr = @TickBuffer
+MismatchCount = 0
+
+' Timer 0 at the fastest rate, so the interrupt lands many times inside the walks below
+#ifdef PIC
+    #ifdef Var(T0CON1)
+        ' Q-series and other chips with the newer Timer 0: clock Fosc/4, prescaler 1:1, postscaler 1:1
+        InitTimer0 Osc, PRE0_1 + TMR0_FOSC4, POST0_1
+    #endif
+    #ifndef Var(T0CON1)
+        InitTimer0 Osc, PS0_2
+    #endif
+#endif
+#ifdef AVR
+    InitTimer0 Osc, 1
+#endif
+On Interrupt Timer0Overflow Call TimerTick
+StartTimer 0
+
+For PassNumber = 1 To PASS_COUNT
+    ' Write the whole buffer through the pointer
+    MainPtr = @MainBuffer
+    For BufferIndex = 0 To BUFFER_LENGTH - 1
+        *MainPtr++ = BufferIndex + PassNumber
+    Next
+    ' Read it back through the pointer
+    MainPtr = @MainBuffer
+    For BufferIndex = 0 To BUFFER_LENGTH - 1
+        ReadValue = *MainPtr++
+        If ReadValue <> BufferIndex + PassNumber Then
+            MismatchCount = MismatchCount + 1
+        End If
+    Next
+Next
+
+IntOff
+' 1: every byte written and read through MainPtr was right
+CheckByte 1, MismatchCount, 0
+' 2: the interrupt really ran during the test (more than 10 ticks)
+If TickCount > 10 Then
+    CheckByte 2, 1, 1
+Else
+    CheckByte 2, 0, 1
+End If
+' 3: the interrupt's own pointer stayed inside its buffer
+If TickPtr >= @TickBuffer And TickPtr < @TickBuffer + 8 Then
+    CheckByte 3, 1, 1
+Else
+    CheckByte 3, 0, 1
+End If
+
+TestFinish
+
+Sub TimerTick
+    *TickPtr++ = TickCount
+    If TickPtr = @TickBuffer + 8 Then
+        TickPtr = @TickBuffer
+    End If
+    TickCount = TickCount + 1
+End Sub

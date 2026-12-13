@@ -1,0 +1,12 @@
+#chip avr128da28, 24
+
+'Change 1682 test: AVRDX type 2 (AVR DA/DB/DD), 2.048 V internal reference.
+'Expect: compiles and assembles with no warnings. Reference set in VREF_ADC0REF;
+'ReadAD10 returns 0..1023.
+
+#define AD_REF_SOURCE AD_REF_2048
+
+Dim ADReading As Word
+Do
+  ADReading = ReadAD10(AIN1)
+Loop

@@ -1,0 +1,38 @@
+#SKIPTEST
+' Pointer proof suite - PtrErrProgMemArgument: a wrong argument for a ProgMem pointer parameter gives one error each.
+' Expected errors, in order:
+'   line 23  PointerProgMemBadArgument   @ of a RAM array
+'   line 24  PointerProgMemBadArgument   a number
+'   line 25  PointerProgMemTypeMismatch  a Word DATA block for a Byte ProgMem pointer
+'   line 26  PointerProgMemBadArgument   a RAM pointer
+'   line 27  PointerProgMemBadArgument   a Word ProgMem pointer for a Byte ProgMem pointer
+' This program does not compile: it checks the messages.
+
+#chip mega328p, 16
+#option explicit
+#define ENABLE1684
+
+Dim RamBuffer(4) As Byte
+Dim RamPtr As Byte Pointer
+Dim NumberPtr As Word ProgMem Pointer
+Dim ByteTotal As Word
+
+RamPtr = @RamBuffer
+NumberPtr = @WordBlock
+
+ByteTotal = SumBytes( @RamBuffer, 4 )
+ByteTotal = SumBytes( 0x100, 4 )
+ByteTotal = SumBytes( @WordBlock, 4 )
+ByteTotal = SumBytes( RamPtr, 4 )
+ByteTotal = SumBytes( NumberPtr, 4 )
+
+Function SumBytes ( In BlockPtr As Byte ProgMem Pointer, In ByteCount As Byte ) As Word
+    SumBytes = 0
+    Repeat ByteCount
+        SumBytes = SumBytes + *BlockPtr++
+    End Repeat
+End Function
+
+DATA WordBlock As Word
+    0x1234
+End DATA

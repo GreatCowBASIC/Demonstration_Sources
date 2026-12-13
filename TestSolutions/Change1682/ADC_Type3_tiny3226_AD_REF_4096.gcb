@@ -1,0 +1,12 @@
+#chip tiny3226, 20
+
+'Change 1682 test: AVRDX type 3 (tinyAVR 2-series 12-bit ADC), 4.096 V reference.
+'Expect: compiles and assembles with no warnings. Reference + TIMEBASE in ADC0_CTRLC,
+'12-bit ADC0_RESULT scaled to 0..1023. Before this change the type 3 ADC did not work.
+
+#define AD_REF_SOURCE AD_REF_4096
+
+Dim ADReading As Word
+Do
+  ADReading = ReadAD10(AIN1)
+Loop

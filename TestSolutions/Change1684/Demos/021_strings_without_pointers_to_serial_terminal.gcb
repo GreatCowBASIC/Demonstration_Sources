@@ -1,0 +1,144 @@
+//! Strings WITHOUT pointers - the companion of 020_pointers_and_strings_to_serial_terminal.gcb
+/*
+    This demonstration does the same six steps as demo 020, and prints the same text, but the usual way:
+    string parameters and the string functions Len, Mid, Left and UCase - no pointers.
+
+    Compile both and compare the compiler's summary (Program Memory and RAM). The string functions build
+    new strings in RAM (a copy for Left, another for Mid, another for UCase), and that is where the extra
+    RAM and program memory go. Demo 020 works on the original string in place through a pointer.
+
+    Build 1684, 18F16Q20:   this demo (021)  144 bytes RAM, 945 words program memory
+                            (237 bytes RAM without the Dim lines for Left, Mid and UCase)
+                            demo 020         128 bytes RAM, 808 words program memory
+
+    See 'Sizing the strings that Left, Mid and UCase return' below for how much RAM the sizes save,
+    and how to choose them for your own program.
+
+    The serial terminal (9600 baud, 8N1, TX on RB7) shows the same lines as demo 020.
+
+    ************************************************************************
+    @author  EvanV
+    @licence GPL
+    @version 1.00
+    @date    11-12-2026
+    ----- Configuration
+*/
+// Chip Settings.
+#CHIP 18F16Q20, 64
+#OPTION Explicit
+
+    #DEFINE USART_BAUD_RATE 9600
+    #DEFINE USART_TX_BLOCKING
+    #DEFINE USART_DELAY OFF
+
+    #startup InitPPS, 85
+    #define PPSToolPart 18F16Q20
+
+    Sub InitPPS
+            // Module: UART pin directions
+            Dir PORTB.7 Out    ' Make TX1 pin an output
+            // Module: UART1
+            RB7PPS = 0x0013    // TX1 > RB7
+        End Sub
+
+//*****************************************************************************************************
+//Main program commences here.. everything before this is setup for the board.
+
+    Dim Greeting As String * 20
+    Dim Farewell As String * 20
+    Dim TextLength As Byte
+    Dim CharacterIndex As Byte
+
+/*
+    Sizing the strings that Left, Mid and UCase return
+    --------------------------------------------------
+    How it changes RAM usage:
+      Each string function (Left, Mid, Right, UCase, LCase, Trim ...) returns its result in a string of its
+      own, named after the function. That string is in RAM all the time, and every call of the function in
+      the program (and in any library) uses the same one. Unless you size it, it gets the default string
+      size: 10 bytes on chips with less than 16 bytes of RAM, 20 bytes up to 367 bytes of RAM, and 40 bytes
+      above that - so 40 on the 18F16Q20 - plus one byte for the length.
+      This program uses three such functions, so by default they take 3 x 41 = 123 bytes. Sized to what the
+      program needs they take 6 + 9 + 15 = 30 bytes. The compiler's summary shows the change:
+          without the three Dim lines below   RAM: 237 bytes
+          with them                           RAM: 144 bytes
+
+    How to choose the size:
+      1  Find every call of the function. Search the program for Left( , Mid( and so on.  Remember that a
+         library you include may call it too, and shares the same string.
+      2  Work out the longest result each call can return:
+             Left( Text, Count )            Count, or the length of Text if that is shorter
+             Mid( Text, Start, Count )      Count  (without Count: the length of Text - Start + 1)
+             UCase( Text ), LCase( Text )   the length of Text - at most the size Text was Dim'd with
+      3  Dim the function's name with the largest of those, in the main program:
+             Dim Left As String * 5
+      4  If you cannot be sure of the longest result, use the size of the string passed in (here 20,
+         from Dim Greeting As String * 20). That is always enough.
+
+    Take care: the functions do NOT check the size. If a result is longer than the Dim, the characters are
+    written past the end of the string, over the variables after it - a fault that is hard to find. Too big
+    only wastes RAM; too small breaks the program.
+
+    Another way: #DEFINE STRINGSIZE 14 sets the default size of every string that has no size of its own -
+    function results and Dim ... As String alike. It is simpler, but cannot give each function its own size.
+*/
+    Dim Left As String * 5        ' longest: Left( Greeting, 5 ) - the other call, Left( Farewell, 1 ), is 1
+    Dim Mid As String * 8         ' longest: Mid( Greeting, 7, 8 ) - the calls in step 2 are 1
+    Dim UCase As String * 14      ' longest: UCase( Greeting ), all 14 characters of hello pointers
+
+    Wait 200 ms
+    HSerPrintCRLF
+    HSerPrintStringCRLF "Strings without pointers"
+
+    Greeting = "hello pointers"
+    Farewell = "goodbye"
+
+// 1. The length of the string
+    TextLength = Len( Greeting )
+    HSerPrint "1  length of Greeting, from Len: "
+    HSerPrint TextLength
+    HSerPrintCRLF
+
+// 2. Send the characters one by one, with Mid
+    HSerPrint "2  the characters, one by one: "
+    For CharacterIndex = 1 To TextLength
+        HSerPrint Mid( Greeting, CharacterIndex, 1 )
+    Next
+    HSerPrintCRLF
+
+// 3. One routine prints any string - a string parameter
+    HSerPrint "3  PrintText Greeting: "
+    PrintText Greeting
+    HSerPrint "   PrintText Farewell: "
+    PrintText Farewell
+
+// 4. Print part of a string - Left and Mid each make a new string
+    HSerPrint "4  first 5 characters: "
+    PrintText Left( Greeting, 5 )
+    HSerPrint "   characters 7 to 14: "
+    PrintText Mid( Greeting, 7, 8 )
+
+// 5. Upper case - UCase makes a new string, which is copied back
+    Greeting = UCase( Greeting )
+    HSerPrint "5  after Greeting = UCase( Greeting ): "
+    HSerPrint Greeting
+    HSerPrintCRLF
+
+// 6. The first character as a number, and as a character
+    HSerPrint "6  Asc( Farewell ) gives "
+    HSerPrint Asc( Farewell )
+    HSerPrint ", Left( Farewell, 1 ) gives "
+    HSerPrint Left( Farewell, 1 )
+    HSerPrintCRLF
+
+    HSerPrintStringCRLF "Done"
+
+    Do
+    Loop
+
+
+// Print a whole string
+Sub PrintText(In TextIn As String)
+    HSerPrint TextIn
+    HSerPrintCRLF
+End Sub

@@ -1,0 +1,85 @@
+' Pointer proof suite - PtrParam: pointer sub and function parameters, called with an array, an array element,
+' a scalar and a pointer variable. Stands in for sd.h's SDReadBytes @FATFileStart, 2.
+' Expected: TestResult = PTR_PASS (0x55), FailedCheck = 0.
+' Each sub uses its own parameter names, so this test does not depend on how same-named pointers in different
+' subs are kept apart (PtrTwoSubs tests that).
+' Semantics this test assumes:
+'   - an In pointer parameter is a copy: moving it inside the sub does not move the caller's pointer;
+'   - a call accepts any address expression for a pointer parameter: @Name, @Name(ElementIndex), @Name + offset,
+'     or a pointer variable.
+#chip 18F46K22, 64
+#option explicit
+#define ENABLE1684
+#include "PtrCheck.h"
+
+Dim FillBuffer(12) As Byte
+Dim RecordBuffer(32) As Byte
+Dim TargetWord As Word
+Dim TargetLong As Long
+Dim CallerPtr As Byte Pointer
+Dim ReadValue As Byte
+Dim ByteSum As Word
+
+TestStart
+
+' 1-2: an array
+FillBuffer(8) = 0x99
+FillBytes @FillBuffer, 8, 0x11
+CheckByte 1, FillBuffer(7), 0x11
+CheckByte 2, FillBuffer(8), 0x99
+
+' 3-5: an array element: elements 4 and 5 only
+FillBytes @FillBuffer(4), 2, 0x22
+CheckByte 3, FillBuffer(3), 0x11
+CheckByte 4, FillBuffer(5), 0x22
+CheckByte 5, FillBuffer(6), 0x11
+
+' 6: a scalar
+TargetWord = 0
+FillBytes @TargetWord, 2, 0x33
+CheckWord 6, TargetWord, 0x3333
+
+' 7-8: a pointer variable; the caller's pointer does not move
+CallerPtr = @FillBuffer(9)
+FillBytes CallerPtr, 2, 0x44
+CheckByte 7, FillBuffer(10), 0x44
+CheckWord 8, CallerPtr, @FillBuffer + 9
+
+' 9: a function with a pointer parameter, over elements 0..7: six of 0x11 and two of 0x22 = 102 + 68 = 170
+ByteSum = SumBytes(@FillBuffer, 8)
+CheckWord 9, ByteSum, 170
+
+' 10: two pointer parameters, the sd.h case: a 4-byte record field straight into a Long
+RecordBuffer(26) = 0x78
+RecordBuffer(27) = 0x56
+RecordBuffer(28) = 0x34
+RecordBuffer(29) = 0x12
+TargetLong = 0
+CopyBytes @TargetLong, @RecordBuffer + 26, 4
+CheckLong 10, TargetLong, 0x12345678
+
+' 11: the same copy with the source given as an element address
+TargetLong = 0
+CopyBytes @TargetLong, @RecordBuffer(26), 4
+CheckLong 11, TargetLong, 0x12345678
+
+TestFinish
+
+Sub FillBytes(In FillDestPtr As Byte Pointer, In FillCount As Byte, In FillValue As Byte)
+    Repeat FillCount
+        *FillDestPtr++ = FillValue
+    End Repeat
+End Sub
+
+Function SumBytes(In SumSourcePtr As Byte Pointer, In SumCount As Byte) As Word
+    SumBytes = 0
+    Repeat SumCount
+        SumBytes = SumBytes + *SumSourcePtr++
+    End Repeat
+End Function
+
+Sub CopyBytes(In CopyDestPtr As Byte Pointer, In CopySourcePtr As Byte Pointer, In CopyCount As Byte)
+    Repeat CopyCount
+        *CopyDestPtr++ = *CopySourcePtr++
+    End Repeat
+End Sub

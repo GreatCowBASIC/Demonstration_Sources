@@ -1,0 +1,30 @@
+' Pointer proof suite - self-test of the result reporting in PtrCheck.h. Uses no pointers, so it compiles today.
+' It proves the oracle before any pointer test relies on it: passing checks leave FailCount alone, and failing
+' checks are counted and the first one is remembered.
+' Expected: TestResult = PTR_PASS (0x55), FailedCheck = 0, FailCount = 0.
+#chip 18F46K22, 64
+#option explicit
+#include "PtrCheck.h"
+
+Dim SavedFailCount As Byte
+Dim SavedFailedCheck As Byte
+
+TestStart
+
+' Three checks that must pass, one per width
+CheckByte 1, 0x5A, 0x5A
+CheckWord 2, 0xBEEF, 0xBEEF
+CheckLong 3, 0x12345678, 0x12345678
+
+' Two checks that must fail: one differing in the high byte of a Word, one in the top byte of a Long
+CheckWord 4, 0x01EF, 0x02EF
+CheckLong 5, 0x11345678, 0x12345678
+SavedFailCount = FailCount
+SavedFailedCheck = FailedCheck
+
+' Clear the deliberate failures, then check that they were seen correctly
+TestStart
+CheckByte 6, SavedFailCount, 2
+CheckByte 7, SavedFailedCheck, 4
+
+TestFinish

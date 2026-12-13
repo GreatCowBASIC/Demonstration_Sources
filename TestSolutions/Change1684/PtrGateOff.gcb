@@ -1,0 +1,16 @@
+#SKIPTEST
+' Pointer proof suite - PtrGateOff: pointers are opt-in. Without #define ENABLE1684 a pointer declaration must stop
+' the compile with a clear message, not a syntax error.
+' Expected: compile fails with the "enable pointers" error at the Dim line, naming ENABLE1684.
+' The other tests in the suite are the matching pair: the same syntax with the define compiles.
+#chip 18F46K22, 64
+#option explicit
+
+Dim TargetByte As Byte
+Dim BytePtr As Byte Pointer
+
+BytePtr = @TargetByte
+*BytePtr = 0x5A
+
+Do
+Loop

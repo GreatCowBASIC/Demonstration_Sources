@@ -1,0 +1,13 @@
+#chip tiny402, 16
+
+'Change 1682 test: AD_REF_AREF on a small tinyAVR 0/1 that has no VREFA pin.
+'Expect: compiles and assembles with ONE warning
+'("AD_REF_AREF is not available on this chip: it has no VREFA pin. VDD is used.").
+'Before this change the missing constant became a RAM variable.
+
+#define AD_REF_SOURCE AD_REF_AREF
+
+Dim ADReading As Word
+Do
+  ADReading = ReadAD10(AIN1)
+Loop

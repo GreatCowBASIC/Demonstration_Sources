@@ -1,0 +1,14 @@
+#SKIPTEST
+' Change 1683: after a "Missing operand" error, #option explicit no longer adds "Variable SYNERR was not explicitly declared".
+' The calculation compiler puts the placeholder SynErr in place of the bad part of an expression; it is not a user variable.
+' Expected (build 1683): one error only - Error: Missing operand, before *
+' Build 1682 also gave: Error: Variable SYNERR was not explicitly declared
+#chip 18F46K22, 64
+#option explicit
+Dim ResultValue As Byte
+Dim InputValue As Byte
+If * InputValue = 3 Then
+    ResultValue = 1
+End If
+Do
+Loop

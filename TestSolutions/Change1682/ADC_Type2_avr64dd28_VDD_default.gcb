@@ -1,0 +1,10 @@
+#chip avr64dd28, 24
+
+'Change 1682 test: AVRDX type 2 (AVR DA/DB/DD), default reference.
+'Expect: compiles and assembles with no warnings. The default is now VDD
+'(before this change the 1.024 V reset value of VREF_ADC0REF was used).
+
+Dim ADReading As Word
+Do
+  ADReading = ReadAD10(AIN1)
+Loop

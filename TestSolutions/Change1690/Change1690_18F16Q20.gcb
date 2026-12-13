@@ -1,0 +1,25 @@
+// Change 1690 test suite: Answer = Value + Answer and Answer = Value - Answer.
+// PIC18 with banked 64-bit variables.
+// The tests are in Change1690_Tests.h. Output on the serial port at 9600 baud.
+// Expected last line: Passed: 28  Failed: 0
+
+#chip 18F16Q20, 64
+#option Explicit
+
+#define USART_BAUD_RATE 9600
+#define USART_TX_BLOCKING
+#define USART_DELAY OFF
+
+#startup InitPPS, 85
+Sub InitPPS
+  Dir PORTB.7 Out
+  RB7PPS = 0x0013    // TX1 > RB7
+End Sub
+
+#include "Change1690_Tests.h"
+
+Wait 100 ms
+RunChange1690Tests
+
+Do
+Loop

@@ -1,0 +1,100 @@
+' 18F16Q20 serial terminal test - the same checks and output as 020-PtrProgMem.gcb, WITHOUT pointers.
+' It reads the same DATA blocks the way programs did before build 1685: a Long variable holds the program memory
+' address, PFMRead reads a byte and PFMReadWord a word (both in system.h, PIC18 only), and the program moves the
+' address on itself - one for a byte, two for a word on PIC18. Nothing checks that the address is a DATA block,
+' that a byte block is read as bytes, or that the step is right for the chip: that is what a ProgMem pointer adds.
+' Compare the RAM and program memory in the compiler summary with 020.
+' Expected on the serial terminal (9600 8N1, TX on RB7): every check PASS, then RESULT: PASS.
+' The expected values come from an ordinary RAM array and constants, never from program memory.
+
+#chip 18F16Q20, 64
+#option explicit
+
+#include "PtrCheckSerial.h"
+
+Dim TextAddress As Long
+Dim SecondAddress As Long
+Dim NumberAddress As Long
+Dim ByteValue As Byte
+Dim WordValue As Word
+Dim ExpectedBytes(6) As Byte
+Dim ByteIndex As Byte
+Dim MismatchCount As Byte
+Dim ByteTotal As Word
+
+TestTitle "PtrProgMem"
+TestStart
+
+ExpectedBytes(0) = 1
+ExpectedBytes(1) = 2
+ExpectedBytes(2) = 3
+ExpectedBytes(3) = 250
+ExpectedBytes(4) = 0x41
+ExpectedBytes(5) = 0x42
+
+' 1, 2: read at the address, and 3 bytes further on
+TextAddress = @ByteBlock
+CheckByte 1, PFMRead( TextAddress ), 1
+CheckByte 2, PFMRead( TextAddress + 3 ), 250
+
+' 3: walk the block, moving the address on one byte after each read
+MismatchCount = 0
+For ByteIndex = 0 To 5
+    ByteValue = PFMRead( TextAddress )
+    TextAddress = TextAddress + 1
+    If ByteValue <> ExpectedBytes(ByteIndex) Then
+        MismatchCount = MismatchCount + 1
+    End If
+Next
+CheckByte 3, MismatchCount, 0
+
+' 4: one address copied from another
+SecondAddress = @ByteBlock
+SecondAddress = SecondAddress + 4
+TextAddress = SecondAddress
+CheckByte 4, PFMRead( TextAddress ), 0x41
+
+' 5, 6: words - a word is two addresses on PIC18
+NumberAddress = @WordBlock
+WordValue = PFMReadWord( NumberAddress )
+NumberAddress = NumberAddress + 2
+CheckWord 5, PFMReadWord( NumberAddress ), 0x0567
+CheckWord 6, PFMReadWord( NumberAddress + 2 ), 0x2ABC
+
+' 7: move on two words, then back one
+NumberAddress = @WordBlock
+NumberAddress = NumberAddress + 4
+NumberAddress = NumberAddress - 2
+CheckWord 7, PFMReadWord( NumberAddress ), 0x0567
+
+' 8: a read in a condition and in a calculation
+TextAddress = @ByteBlock
+ByteTotal = 0
+If PFMRead( TextAddress ) = 1 Then
+    ByteTotal = PFMRead( TextAddress ) + PFMRead( TextAddress + 1 ) * 10
+End If
+CheckWord 8, ByteTotal, 21
+
+' 9: an address passed to a function
+TextAddress = @ByteBlock
+ByteTotal = SumBytes( TextAddress, 4 )
+CheckWord 9, ByteTotal, 256
+
+TestFinish
+
+Function SumBytes ( In BlockAddress As Long, In ByteCount As Byte ) As Word
+    SumBytes = 0
+    Repeat ByteCount
+        SumBytes = SumBytes + PFMRead( BlockAddress )
+        BlockAddress = BlockAddress + 1
+    End Repeat
+End Function
+
+DATA ByteBlock As Byte
+    1, 2, 3, 250
+    "AB"
+End DATA
+
+DATA WordBlock As Word
+    0x1234, 0x0567, 0x2ABC
+End DATA

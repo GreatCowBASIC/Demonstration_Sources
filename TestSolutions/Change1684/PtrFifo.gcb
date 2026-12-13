@@ -1,0 +1,129 @@
+' Pointer proof suite - PtrFifo: a ring buffer with a head pointer and a tail pointer, main loop only (no
+' interrupt). Two pointers live at once, pointer compare, and wrap-around at the end of the buffer.
+' This is also the main-loop form of the later serial ring buffer showcase.
+' Expected: TestResult = PTR_PASS (0x55), FailedCheck = 0.
+' The pointers are global and used inside subs and a function.
+' FifoBuffer is reached only through @FifoBuffer and the pointers, never by its own name. It must still get RAM:
+' build 1683 did not allocate an array used only with @, and the assembler then failed or used a wrong address.
+#chip 18F46K22, 64
+#option explicit
+#define ENABLE1684
+#include "PtrCheck.h"
+
+#define FIFO_SIZE 8
+
+Dim FifoBuffer(FIFO_SIZE) As Byte
+Dim HeadPtr As Byte Pointer
+Dim TailPtr As Byte Pointer
+Dim ItemCount As Byte
+Dim ItemValue As Byte
+Dim ReadValue As Byte
+Dim MismatchCount As Byte
+Dim PointersEqual As Byte
+Dim PutAccepted As Byte
+
+TestStart
+
+' 1-2: empty after reset: head and tail are the same address, the buffer start
+FifoReset
+CheckByte 1, ItemCount, 0
+PointersEqual = 0
+If HeadPtr = TailPtr Then
+    PointersEqual = 1
+End If
+CheckByte 2, PointersEqual, 1
+
+' 3-4: put 1..5, get three back in order (1, 2, 3)
+For ItemValue = 1 To 5
+    FifoPut ItemValue
+Next
+MismatchCount = 0
+For ItemValue = 1 To 3
+    ReadValue = FifoGet
+    If ReadValue <> ItemValue Then
+        MismatchCount = MismatchCount + 1
+    End If
+Next
+CheckByte 3, MismatchCount, 0
+CheckByte 4, ItemCount, 2
+
+' 5-6: put 6..10: the head passes the end of the buffer and wraps; then get all seven (4..10)
+For ItemValue = 6 To 10
+    FifoPut ItemValue
+Next
+CheckByte 5, ItemCount, 7
+MismatchCount = 0
+For ItemValue = 4 To 10
+    ReadValue = FifoGet
+    If ReadValue <> ItemValue Then
+        MismatchCount = MismatchCount + 1
+    End If
+Next
+CheckByte 6, MismatchCount, 0
+
+' 7-8: after wrapping, empty again with head = tail
+CheckByte 7, ItemCount, 0
+PointersEqual = 0
+If HeadPtr = TailPtr Then
+    PointersEqual = 1
+End If
+CheckByte 8, PointersEqual, 1
+
+' 9-11: fill to the brim: 8 puts accepted, the 9th refused; head = tail again when full
+FifoReset
+For ItemValue = 101 To 108
+    FifoPut ItemValue
+Next
+CheckByte 9, ItemCount, FIFO_SIZE
+FifoPut 109
+CheckByte 10, PutAccepted, 0
+PointersEqual = 0
+If HeadPtr = TailPtr Then
+    PointersEqual = 1
+End If
+CheckByte 11, PointersEqual, 1
+
+' 12: one put and one get, 40 times: both pointers wrap five times, the value comes back each time
+FifoReset
+MismatchCount = 0
+For ItemValue = 1 To 40
+    FifoPut ItemValue
+    ReadValue = FifoGet
+    If ReadValue <> ItemValue Then
+        MismatchCount = MismatchCount + 1
+    End If
+Next
+CheckByte 12, MismatchCount, 0
+
+' 13-14: the pointers never leave the buffer: after 40 steps of a size-8 buffer, both are at the start
+CheckWord 13, HeadPtr, @FifoBuffer
+CheckWord 14, TailPtr, @FifoBuffer
+
+TestFinish
+
+Sub FifoReset
+    HeadPtr = @FifoBuffer
+    TailPtr = @FifoBuffer
+    ItemCount = 0
+End Sub
+
+Sub FifoPut(In NewValue As Byte)
+    PutAccepted = 0
+    If ItemCount = FIFO_SIZE Then
+        Exit Sub
+    End If
+    *HeadPtr++ = NewValue
+    If HeadPtr = @FifoBuffer + FIFO_SIZE Then
+        HeadPtr = @FifoBuffer
+    End If
+    ItemCount = ItemCount + 1
+    PutAccepted = 1
+End Sub
+
+Function FifoGet As Byte
+    FifoGet = *TailPtr++
+    If TailPtr = @FifoBuffer + FIFO_SIZE Then
+        TailPtr = @FifoBuffer
+    End If
+    ItemCount = ItemCount - 1
+End Function

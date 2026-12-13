@@ -1,0 +1,208 @@
+//! The file used in the tutorial...
+/*
+    This demonstration shows ProgMem pointers (build 1685 or later).
+
+    Text and tables are stored in DATA blocks, in program memory, where there is plenty of room. A ProgMem
+    pointer reads them directly from there - nothing is copied into RAM first.
+
+    What it shows:
+      Dim ... Byte ProgMem Pointer    a variable that holds a program memory address of byte values
+      Dim ... Word ProgMem Pointer    the same, for word values
+      Pointer = @DataName             point at a DATA block
+      *Pointer++                      read the value at the address, then move on to the next value
+      Pointer(Index)                  read the value Index places on, without moving the pointer
+      In ... Byte ProgMem Pointer     a sub parameter that receives a program memory address
+
+    The compiler checks how a ProgMem pointer is used. It gives an error if the pointer is set from anything
+    except @DataName or another ProgMem pointer of the same type, if a Byte ProgMem Pointer is set to a
+    DATA ... As Word block (or the other way round), and if the program tries to write through it -
+    program memory is read-only.
+
+    Resources, build 1685, 18F16Q20 (the compiler summary):
+        this demo (330)   98 bytes RAM, 866 words program memory
+        demo 331          241 bytes RAM, 857 words program memory - the same program without pointers,
+                          with the text in String variables and the tables read with ReadTable
+    The 143 bytes saved are the three strings (133 bytes: each String takes its size plus one byte) and
+    the RAM string that HSerPrint "..." and Mid copy their text into. Program memory is about the same.
+
+    A DATA block has no end marker and no length: reading past its end reads the next DATA block. So each
+    text ends with a 0, and the LED pattern with 0xFF. (A Table is different: ReadTable gives 0 past its end.)
+
+    The serial terminal (9600 baud, 8N1) shows the messages, where they are in program memory, and a table
+    read with a Word ProgMem Pointer. Then the LEDs play a pattern read from a DATA block, over and over.
+
+    ************************************************************************
+    @author  EvanV
+    @licence GPL
+    @version 1.00
+    @date    12-12-2026
+    ----- Configuration
+*/
+// Chip Settings.
+#CHIP 18F16Q20
+#OPTION Explicit
+
+// Pointers are opt-in: #DEFINE ENABLE1684 turns them on (ProgMem pointers need build 1685 or later)
+#DEFINE ENABLE1684
+
+    #DEFINE USART_BAUD_RATE 9600
+    #DEFINE USART_TX_BLOCKING
+    #DEFINE USART_DELAY OFF
+
+    // PIC PPS Tool version: 0.0.6.5
+
+    #startup InitPPS, 85
+    #define PPSToolPart 18F16Q20
+
+    Sub InitPPS
+
+            // Module: UART pin directions
+            Dir PORTB.7 Out    ' Make TX1 pin an output
+            // Module: UART1
+            RB7PPS = 0x0013    // TX1 > RB7
+
+        End Sub
+    // Add this code segment to your GCBASIC source program
+
+/*
+    Hardware
+    -------------------PORTA----------------
+    Bit#:  -7---6---5---4---3---2---1---0---
+    IO:-------------------------SW-----ADC--
+    -----------------------------------------
+
+    -------------------PORTB----------------
+    Bit#:  -7---6---5---4---3---2---1---0---
+    IO:    TX-----------^-------------------
+    ------------------VDDIO3---------------- You must apply correct Voltage
+
+    ------------------PORTC-----------------
+    Bit#:  -7---6---5---4---3---2---1---0---
+    IO:    LED-LED-LED-LED------^-----------
+    --------------------------VDDIO2-------- You must apply correct Voltage
+*/
+
+// Define constants to make things easier. We can reuse these at any time.
+    #DEFINE LEDPORT LATC
+    #DEFINE LEDD7 PORTC.7
+    #DEFINE LEDD6 PORTC.6
+    #DEFINE LEDD5 PORTC.5
+    #DEFINE LEDD4 PORTC.4
+
+// Set the ports as an output
+    Dir LEDD7 Out
+    Dir LEDD6 Out
+    Dir LEDD5 Out
+    Dir LEDD4 Out
+
+    // Leave the LEDs off to start
+    LEDPORT = LEDPORT And 0x0F
+
+/*
+    The pointers. Each holds an address in program memory, not RAM.
+    On the 18F16Q20 a program memory address is a byte address, held in a Long.
+*/
+    Dim TextPtr As Byte ProgMem Pointer
+    Dim LedPtr As Byte ProgMem Pointer
+    Dim SinePtr As Word ProgMem Pointer
+
+    Dim ProgAddress As Long
+    Dim SineValue As Word
+    Dim TableIndex As Byte
+    Dim LedValue As Byte
+
+//Main program commences here.. everything before this is setup for the board.
+
+    Wait 1 s
+    HSerPrintCRLF 2
+
+    // 1  Print text from DATA blocks. PrintText is given the address; it reads up to the 0 at the end
+    TextPtr = @TitleText
+    PrintText TextPtr
+    HSerPrintCRLF
+
+    TextPtr = @AboutText
+    PrintText TextPtr
+    HSerPrintCRLF 2
+
+    // 2  Where the text is. A ProgMem pointer, written without the *, is the address it holds
+    TextPtr = @TitleText
+    ProgAddress = TextPtr
+    HSerPrint "TitleText is at program memory address 0x"
+    HSerPrint Hex( ProgAddress_U )
+    HSerPrint Hex( ProgAddress_H )
+    HSerPrint Hex( ProgAddress )
+    HSerPrintCRLF
+
+    // 3  Pointer(Index) reads a value further on, and leaves the pointer where it is
+    HSerPrint "The 10th character of TitleText is "
+    HSerSend TextPtr(9)
+    HSerPrintCRLF 2
+
+    // 4  A Word ProgMem Pointer walks a table of words: sine x 1000, every 15 degrees
+    HSerPrint "Angle    Sine x 1000"
+    HSerPrintCRLF
+    SinePtr = @SineTable
+    For TableIndex = 0 To 6
+        SineValue = *SinePtr++
+        HSerPrint TableIndex * 15
+        HSerPrint Chr(9)
+        HSerPrint SineValue
+        HSerPrintCRLF
+    Next
+    HSerPrintCRLF
+
+    // 5  The LEDs play the pattern in LedPattern. The value 0xFF marks the end: point back at the start
+    TextPtr = @LedText
+    PrintText TextPtr
+    HSerPrintCRLF
+
+    LedPtr = @LedPattern
+    Do
+        LedValue = *LedPtr++
+        If LedValue = 0xFF Then
+            LedPtr = @LedPattern
+        Else
+            LEDPORT = ( LEDPORT And 0x0F ) Or ( LedValue And 0xF0 )
+            Wait 150 ms
+        End If
+    Loop
+
+// Print the text at an address in program memory, up to the 0 that ends it.
+// The text never goes into RAM: each character is read and sent straight on.
+Sub PrintText ( In MessagePtr As Byte ProgMem Pointer )
+    Dim CharValue As Byte
+    CharValue = *MessagePtr++
+    Do While CharValue <> 0
+        HSerSend CharValue
+        CharValue = *MessagePtr++
+    Loop
+End Sub
+
+// The text, each ended by a 0
+DATA TitleText As Byte
+    "ProgMem pointers on the 18F16Q20"
+    0
+End DATA
+
+DATA AboutText As Byte
+    "This text is read straight from program memory - it uses no RAM"
+    0
+End DATA
+
+DATA LedText As Byte
+    "Now the LEDs play a pattern read from program memory"
+    0
+End DATA
+
+// Sine x 1000 for 0, 15, 30 ... 90 degrees
+DATA SineTable As Word
+    0, 259, 500, 707, 866, 966, 1000
+End DATA
+
+// LED pattern: the top four bits drive the LEDs on RC7 to RC4. 0xFF marks the end
+DATA LedPattern As Byte
+    0x10, 0x20, 0x40, 0x80, 0x40, 0x20
+    0x10, 0x00, 0xF0, 0x00, 0xF0, 0x00
+    0xFF
+End DATA

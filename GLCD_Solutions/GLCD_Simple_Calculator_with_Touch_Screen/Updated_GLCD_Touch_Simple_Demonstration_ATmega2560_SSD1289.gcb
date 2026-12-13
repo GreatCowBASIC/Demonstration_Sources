@@ -1,0 +1,400 @@
+'''A demonstration program for GCBASIC.
+'''--------------------------------------------------------------------------------------------------------------------------------
+'''This program is a simple GLCD demonstration of the Touch Screen adapater working with the SSD1289 GLCD display.
+'''The ADS7843 is a 12-bit sampling Analog-to-Digital Converter (ADC) with a synchronous serial interface and low
+'''on-resistance switches for driving touch screens.
+''':
+'''It is a low power, high speed device whose onboard switches make the ADS7843 ideal for battery-operated systems
+'''such as personal digital assistants with resistive touch screens and other portable equipment.
+'''The ADS7843 is available in an SSOP-16 package and is specified over the -40°C to +85°C temperature range.
+''':
+''':Revised 1.1. To ensure the rotation and commands complies with v1.xx
+''':Revised 1.2. Key tables, one key handler, nine digit numbers, signed and chained results, less redrawing
+''':Revised 1.3. Faster painting, operator keys stay marked until the next key or for two seconds
+''':
+'''The GLCD is connected to the microprocessor as shown in the hardware section of this code.
+'''@author 	DimiK
+'''@licence	GPL
+'''@version	1.3
+'''@date   	05.12.2015
+'''********************************************************************************
+
+#CHIP MEGA2560, 16
+#OPTION EXPLICIT
+
+'Include files
+#include <glcd.h>
+#include <ads7843.h>
+
+'GLCD Device Selection
+#define GLCD_TYPE GLCD_TYPE_SSD1289
+#define GLCD_EXTENDEDFONTSET1
+
+'Define ports for the SSD1289 display
+#define GLCD_WR   PORTG.2
+#define GLCD_CS   PORTG.1
+#define GLCD_RS   PORTD.7
+#define GLCD_RST  PORTG.0
+#define GLCD_DB0  PORTC.0
+#define GLCD_DB1  PORTC.1
+#define GLCD_DB2  PORTC.2
+#define GLCD_DB3  PORTC.3
+#define GLCD_DB4  PORTC.4
+#define GLCD_DB5  PORTC.5
+#define GLCD_DB6  PORTC.6
+#define GLCD_DB7  PORTC.7
+#define GLCD_DB8  PORTA.0
+#define GLCD_DB9  PORTA.1
+#define GLCD_DB10 PORTA.2
+#define GLCD_DB11 PORTA.3
+#define GLCD_DB12 PORTA.4
+#define GLCD_DB13 PORTA.5
+#define GLCD_DB14 PORTA.6
+#define GLCD_DB15 PORTA.7
+'The data lines are two whole ports, so the bus can be written a port at a time
+#define GLCD_DATAPORT_LOW  PORTC
+#define GLCD_DATAPORT_HIGH PORTA
+
+
+'Define ports for ADS7843
+#define ADS7843_DOUT   PORTE.5  ' Arduino Mega D3
+#define ADS7843_IRQ    PORTE.4  ' Arduino Mega D2
+#define ADS7843_CS     PORTE.3  ' Arduino Mega D5
+#define ADS7843_CLK    PORTH.3  ' Arduino Mega D6
+#define ADS7843_DIN    PORTG.5  ' Arduino Mega D4
+#define ADS7843_BUSY   PORTH.4  ' Arduino Mega D7
+
+'Display (right justified text inside the display box)
+#define DISP_LEFT     20
+#define DISP_TOP      10
+#define DISP_BOTTOM   50
+#define DISP_CHARS    20              ' Characters across the display
+#define DISP_X        42              ' Left edge of the first character
+#define DISP_Y        20
+#define CHAR_PITCH    12              ' Pixels per character at FONT_SIZE 2
+#define FONT_SIZE     2
+#define TITLE_X       51
+#define TITLE_Y       22
+
+'Colours
+#define COL_KEY       SSD1289_BLUE
+#define COL_LINE      SSD1289_YELLOW
+#define COL_PRESSED   SSD1289_RED
+#define COL_SCREEN    SSD1289_BLACK
+
+'Keys. The key tables at the end of the program all use the same order
+#define NUM_KEYS      16
+#define NO_KEY        0
+#define KEY_PLUS      43              ' ASCII +
+#define KEY_MINUS     45              ' ASCII -
+#define KEY_TIMES     42              ' ASCII *
+#define KEY_DIVIDE    47              ' ASCII /
+#define KEY_EQUALS    61              ' ASCII =
+#define KEY_CLEAR     67              ' ASCII C
+#define NO_OPERATION  0
+
+'An operator key keeps its red lines until the next key, or for this time
+#define MARK_MS       2000
+#define MARK_GAP      2               ' Second red line, pixels outside the key
+
+'Limits. Nine digits always fit in a Long
+#define MAX_VALUE     999999999
+#define MAX_ENTRY     99999999        ' Largest entry that can take one more digit
+
+Dim Accum, Entry, ResVal As Long
+Dim AccumNeg, HasEntry, CalcError, TitleOn As Bit
+Dim KeyIdx, KeyChar, Oper, LastLen, ShowLen As Byte
+Dim KeyX1, KeyY1, KeyX2, KeyY2, ShowX As Word
+Dim MarkX1, MarkY1, MarkX2, MarkY2, MarkTimer As Word
+Dim KeyText As String * 1
+Dim DispText As String * 20
+
+GLCDBackground = COL_KEY
+GLCDRotate LANDSCAPE_REV
+
+DrawCalculator
+ClearAll
+LastLen = 0
+MarkTimer = 0
+
+Do Forever
+
+  If ADS7843_IRQ = 0 Then
+    ADS7843_GetXY ( TP_X , TP_Y )
+    'Still touched? If not, the reading is not reliable
+    If ADS7843_IRQ = 0 Then
+      FindKey
+      If KeyIdx <> NO_KEY Then
+        ClearMark
+        DrawFrame KeyX1, KeyY1, KeyX2, KeyY2, COL_PRESSED
+        Select Case KeyChar
+          Case KEY_PLUS, KEY_MINUS, KEY_TIMES, KEY_DIVIDE
+            SetMark
+        End Select
+        DoKey
+        'One press is one key: wait for the release, then for the contact to settle
+        Wait Until ADS7843_IRQ = 1
+        If MarkTimer = 0 Then DrawFrame KeyX1, KeyY1, KeyX2, KeyY2, COL_LINE
+        Wait 20 ms
+      End If
+    End If
+  End If
+  Wait 1 ms
+  'MarkTimer counts these 1 ms passes
+  If MarkTimer > 0 Then
+    MarkTimer--
+    If MarkTimer = 0 Then EraseMark
+  End If
+
+Loop
+
+'Draws the display box and all the keys
+Sub DrawCalculator
+  DrawBox DISP_LEFT, DISP_TOP, SSD1289_GLCD_WIDTH-20, DISP_BOTTOM
+  GLCDPrint TITLE_X, TITLE_Y, "GCBASIC Calculator", COL_LINE, FONT_SIZE
+  TitleOn = 1
+  For KeyIdx = 1 To NUM_KEYS
+    LoadKey
+    KeyText = Chr(KeyChar)
+    DrawBox KeyX1, KeyY1, KeyX2, KeyY2
+    'The character in the centre of the key
+    KeyX1 = KeyX1 + KeyX2
+    KeyX1 = KeyX1 / 2 - 6
+    KeyY1 = KeyY1 + KeyY2
+    KeyY1 = KeyY1 / 2 - 8
+    GLCDPrint KeyX1, KeyY1, KeyText, COL_LINE, FONT_SIZE
+  Next
+End Sub
+
+'A filled box with rounded corners and an outline
+Sub DrawBox( In BoxX1 As Word, In BoxY1 As Word, In BoxX2 As Word, In BoxY2 As Word )
+  FilledBox BoxX1+3, BoxY1, BoxX2-3, BoxY2, COL_KEY
+  FilledBox BoxX1+1, BoxY1+2, BoxX2-1, BoxY2-2, COL_KEY
+  FilledBox BoxX1, BoxY1+3, BoxX2, BoxY2-3, COL_KEY
+  DrawFrame BoxX1, BoxY1, BoxX2, BoxY2, COL_LINE
+End Sub
+
+'The same outline as RoundRect. Each side is one FilledBox, which the display driver paints quickly
+Sub DrawFrame( In FrameX1 As Word, In FrameY1 As Word, In FrameX2 As Word, In FrameY2 As Word, In FrameColour As Word )
+  FilledBox FrameX1+3, FrameY1, FrameX2-3, FrameY1, FrameColour
+  FilledBox FrameX1+3, FrameY2, FrameX2-3, FrameY2, FrameColour
+  FilledBox FrameX1, FrameY1+3, FrameX1, FrameY2-3, FrameColour
+  FilledBox FrameX2, FrameY1+3, FrameX2, FrameY2-3, FrameColour
+  PSet FrameX1+1, FrameY1+2, FrameColour
+  PSet FrameX1+2, FrameY1+1, FrameColour
+  PSet FrameX2-2, FrameY1+1, FrameColour
+  PSet FrameX2-1, FrameY1+2, FrameColour
+  PSet FrameX1+1, FrameY2-2, FrameColour
+  PSet FrameX1+2, FrameY2-1, FrameColour
+  PSet FrameX2-2, FrameY2-1, FrameColour
+  PSet FrameX2-1, FrameY2-2, FrameColour
+End Sub
+
+'Marks the key just pressed: the second red line, and the start of the time
+Sub SetMark
+  MarkX1 = KeyX1
+  MarkY1 = KeyY1
+  MarkX2 = KeyX2
+  MarkY2 = KeyY2
+  MarkTimer = MARK_MS
+  DrawFrame MarkX1-MARK_GAP, MarkY1-MARK_GAP, MarkX2+MARK_GAP, MarkY2+MARK_GAP, COL_PRESSED
+End Sub
+
+'Removes the mark, if there is one
+Sub ClearMark
+  If MarkTimer > 0 Then
+    MarkTimer = 0
+    EraseMark
+  End If
+End Sub
+
+'Puts the marked key back to its normal outline
+Sub EraseMark
+  DrawFrame MarkX1-MARK_GAP, MarkY1-MARK_GAP, MarkX2+MARK_GAP, MarkY2+MARK_GAP, COL_SCREEN
+  DrawFrame MarkX1, MarkY1, MarkX2, MarkY2, COL_LINE
+End Sub
+
+'Loads the rectangle and the character of key KeyIdx
+Sub LoadKey
+  ReadTable KeyLeft, KeyIdx, KeyX1
+  ReadTable KeyTop, KeyIdx, KeyY1
+  ReadTable KeyRight, KeyIdx, KeyX2
+  ReadTable KeyBottom, KeyIdx, KeyY2
+  ReadTable KeyCode, KeyIdx, KeyChar
+End Sub
+
+'Sets KeyIdx to the key at TP_X, TP_Y, or to NO_KEY. The key is left loaded
+Sub FindKey
+  For KeyIdx = 1 To NUM_KEYS
+    LoadKey
+    If TP_X >= KeyX1 Then
+      If TP_X <= KeyX2 Then
+        If TP_Y >= KeyY1 Then
+          If TP_Y <= KeyY2 Then Exit Sub
+        End If
+      End If
+    End If
+  Next
+  KeyIdx = NO_KEY
+End Sub
+
+'Acts on the key in KeyChar
+Sub DoKey
+  Select Case KeyChar
+
+    Case KEY_CLEAR
+      ClearAll
+      ShowValue
+
+    Case KEY_EQUALS
+      Evaluate
+      Oper = NO_OPERATION
+
+    Case KEY_PLUS, KEY_MINUS, KEY_TIMES, KEY_DIVIDE
+      'An operator works out the one already waiting. Straight after another operator, it replaces it
+      CalcError = 0
+      If HasEntry = 1 Then
+        If Oper = NO_OPERATION Then
+          Accum = Entry
+          AccumNeg = 0
+          Entry = 0
+          HasEntry = 0
+        Else
+          Evaluate
+        End If
+      End If
+      If CalcError = 0 Then Oper = KeyChar
+
+    Case Else
+      If Entry <= MAX_ENTRY Then
+        Entry = Entry * 10
+        Entry = Entry + KeyChar - 48
+        HasEntry = 1
+        DispText = Str32(Entry)
+        ShowText
+      End If
+
+  End Select
+End Sub
+
+'Forgets the numbers and the waiting operation
+Sub ClearAll
+  Accum = 0
+  AccumNeg = 0
+  Entry = 0
+  HasEntry = 0
+  CalcError = 0
+  Oper = NO_OPERATION
+End Sub
+
+'Accum = Accum <Oper> Entry. The division is an integer division
+Sub Evaluate
+  If Oper = NO_OPERATION Then Exit Sub
+  If HasEntry = 0 Then Exit Sub
+
+  Select Case Oper
+
+    Case KEY_PLUS
+      SignedAdd 0
+
+    Case KEY_MINUS
+      SignedAdd 1
+
+    Case KEY_TIMES
+      ResVal = Accum * Entry
+      'Dividing back shows whether the product was too large for a Long
+      If Entry <> 0 Then
+        If ResVal / Entry <> Accum Then
+          ShowError
+          Exit Sub
+        End If
+      End If
+      Accum = ResVal
+
+    Case KEY_DIVIDE
+      If Entry = 0 Then
+        ShowError
+        Exit Sub
+      End If
+      Accum = Accum / Entry
+
+  End Select
+
+  If Accum > MAX_VALUE Then
+    ShowError
+    Exit Sub
+  End If
+  If Accum = 0 Then AccumNeg = 0
+  Entry = 0
+  HasEntry = 0
+  ShowValue
+End Sub
+
+'Adds Entry to Accum, or subtracts it when EntryNeg = 1
+Sub SignedAdd( In EntryNeg As Bit )
+  If EntryNeg = AccumNeg Then
+    Accum = Accum + Entry
+  Else
+    If Accum >= Entry Then
+      Accum = Accum - Entry
+    Else
+      Accum = Entry - Accum
+      AccumNeg = EntryNeg
+    End If
+  End If
+End Sub
+
+'Divide by zero, or a result longer than nine digits
+Sub ShowError
+  ClearAll
+  CalcError = 1
+  DispText = "Error"
+  ShowText
+End Sub
+
+'Shows the accumulator with its sign
+Sub ShowValue
+  If AccumNeg = 1 Then
+    DispText = "-" + Str32(Accum)
+  Else
+    DispText = Str32(Accum)
+  End If
+  ShowText
+End Sub
+
+'Shows DispText right justified. GLCDPrint paints the background of each character,
+'so only the characters in use now, or in use last time, are printed
+Sub ShowText
+  If TitleOn = 1 Then
+    FilledBox DISP_LEFT+2, DISP_TOP+2, SSD1289_GLCD_WIDTH-22, DISP_BOTTOM-2, COL_KEY
+    TitleOn = 0
+  End If
+  ShowLen = DispText(0)
+  If LastLen > ShowLen Then ShowLen = LastLen
+  ShowX = DISP_CHARS - ShowLen
+  ShowX = ShowX * CHAR_PITCH + DISP_X
+  GLCDPrint ShowX, DISP_Y, LeftPad(DispText, ShowLen), COL_LINE, FONT_SIZE
+  LastLen = DispText(0)
+End Sub
+
+'Key tables. Each column is one key, in the order of KeyCode
+Table KeyCode
+  "0123456789+-*/C="
+End Table
+
+'  0    1    2    3    4    5    6    7    8    9    +    -    *    /    C    =
+Table KeyLeft As Word
+   20,  20,  80, 140,  20,  80, 140,  20,  80, 140, 200, 200, 200, 200, 260, 260
+End Table
+
+Table KeyTop As Word
+  180, 140, 140, 140, 100, 100, 100,  60,  60,  60, 180, 140, 100,  60,  60, 140
+End Table
+
+Table KeyRight As Word
+  190,  70, 130, 190,  70, 130, 190,  70, 130, 190, 250, 250, 250, 250, 299, 299
+End Table
+
+Table KeyBottom As Word
+  210, 170, 170, 170, 130, 130, 130,  90,  90,  90, 210, 170, 130,  90, 130, 210
+End Table

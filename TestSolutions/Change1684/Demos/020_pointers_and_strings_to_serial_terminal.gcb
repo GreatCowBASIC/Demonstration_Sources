@@ -1,0 +1,152 @@
+//! Pointers and strings (build 1684 or later)
+/*
+    This demonstration shows how to work on strings through pointers, and how pointers work with the HSer
+    commands. Results are shown on the serial terminal (9600 baud, 8N1, TX on RB7).
+
+    A string has no pointer type of its own: use a Byte Pointer. For a string variable:
+        element 0           is the length of the string
+        elements 1 to n     are the characters
+    so  @MyText    points at the length, and  @MyText(1)  points at the first character.
+
+    What it shows:
+      1  the length and the characters of a string, read through a pointer
+      2  HSerSend *TextPtr++ sends one character and moves on
+      3  ONE routine prints any string variable it is given
+      4  printing PART of a string (like Left or Mid) without making a copy of it
+      5  changing a string in place through a pointer (upper case)
+      6  HSerPrint *TextPtr prints the byte as a NUMBER - use HSerSend for a character
+
+    Does it save RAM?
+      Passing a string variable to an "In ... As String" parameter does not copy it, so a pointer saves
+      nothing there. A pointer saves RAM where it replaces a COPY: Left, Mid and Right build a new string in RAM,
+      while PrintPart below prints part of the original string in place. Demo 021 does the same six steps with
+      Len, Mid, Left and UCase: on the 18F16Q20 it uses 144 bytes of RAM and 945 words of program memory,
+      even with the results of Left, Mid and UCase sized to the minimum (237 bytes without that),
+      against 128 bytes and 808 words for this demo (build 1684).
+      String constants ("abc") are in program memory, where a pointer cannot point - they are still copied to RAM.
+
+    ************************************************************************
+    @author  EvanV
+    @licence GPL
+    @version 1.00
+    @date    11-12-2026
+    ----- Configuration
+*/
+// Chip Settings.
+#CHIP 18F16Q20, 64
+#OPTION Explicit
+
+// Pointers are opt-in in build 1684
+#DEFINE ENABLE1684
+
+    #DEFINE USART_BAUD_RATE 9600
+    #DEFINE USART_TX_BLOCKING
+    #DEFINE USART_DELAY OFF
+
+    #startup InitPPS, 85
+    #define PPSToolPart 18F16Q20
+
+    Sub InitPPS
+            // Module: UART pin directions
+            Dir PORTB.7 Out    ' Make TX1 pin an output
+            // Module: UART1
+            RB7PPS = 0x0013    // TX1 > RB7
+        End Sub
+
+//*****************************************************************************************************
+//Main program commences here.. everything before this is setup for the board.
+
+    Dim Greeting As String * 20
+    Dim Farewell As String * 20
+    Dim TextPtr As Byte Pointer
+    Dim TextLength As Byte
+
+    Wait 200 ms
+    HSerPrintCRLF
+    HSerPrintStringCRLF "Pointers and strings"
+
+    Greeting = "hello pointers"
+    Farewell = "goodbye"
+
+// 1. Element 0 of a string is its length: read it through a pointer
+    TextPtr = @Greeting
+    TextLength = *TextPtr
+    HSerPrint "1  length of Greeting, read through the pointer: "
+    HSerPrint TextLength
+    HSerPrintCRLF
+
+// 2. Send the characters one by one: HSerSend *TextPtr++ sends one, then moves on
+    HSerPrint "2  the characters, one by one: "
+    TextPtr = @Greeting(1)
+    Repeat TextLength
+        HSerSend *TextPtr++
+    End Repeat
+    HSerPrintCRLF
+
+// 3. One routine prints any string - it is given the address, not the string
+    HSerPrint "3  PrintText @Greeting: "
+    PrintText @Greeting
+    HSerPrint "   PrintText @Farewell: "
+    PrintText @Farewell
+
+// 4. Print part of a string in place - no copy, unlike Left( Greeting, 5 ) or Mid( Greeting, 7, 8 )
+    HSerPrint "4  first 5 characters: "
+    PrintPart @Greeting(1), 5
+    HSerPrint "   characters 7 to 14: "
+    PrintPart @Greeting(7), 8
+
+// 5. Change a string in place through a pointer
+    UpperInPlace @Greeting
+    HSerPrint "5  after UpperInPlace @Greeting: "
+    HSerPrint Greeting
+    HSerPrintCRLF
+
+// 6. HSerPrint prints the byte the pointer points at as a number; HSerSend sends it as a character
+    TextPtr = @Farewell(1)
+    HSerPrint "6  HSerPrint *TextPtr gives "
+    HSerPrint *TextPtr
+    HSerPrint ", HSerSend *TextPtr gives "
+    HSerSend *TextPtr
+    HSerPrintCRLF
+
+    HSerPrintStringCRLF "Done"
+
+    Do
+    Loop
+
+
+// Print a whole string variable. TextStart points at element 0 of the string: the length.
+Sub PrintText(In TextStart As Byte Pointer)
+    Dim PrintLength As Byte
+
+    PrintLength = *TextStart++
+    Repeat PrintLength
+        HSerSend *TextStart++
+    End Repeat
+    HSerPrintCRLF
+End Sub
+
+
+// Print CharacterCount characters, starting at the character PartStart points at
+Sub PrintPart(In PartStart As Byte Pointer, In CharacterCount As Byte)
+    Repeat CharacterCount
+        HSerSend *PartStart++
+    End Repeat
+    HSerPrintCRLF
+End Sub
+
+
+// Change the letters a to z of a string variable to upper case, in the string itself
+Sub UpperInPlace(In UpperStart As Byte Pointer)
+    Dim UpperLength As Byte
+    Dim UpperCharacter As Byte
+
+    UpperLength = *UpperStart++
+    Repeat UpperLength
+        UpperCharacter = *UpperStart
+        If UpperCharacter >= 97 And UpperCharacter <= 122 Then
+            *UpperStart = UpperCharacter - 32
+        End If
+        UpperStart += 1
+    End Repeat
+End Sub

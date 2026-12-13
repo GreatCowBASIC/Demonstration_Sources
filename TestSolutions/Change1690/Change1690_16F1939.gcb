@@ -1,0 +1,19 @@
+// Change 1690 test suite: Answer = Value + Answer and Answer = Value - Answer.
+// Enhanced 14 bit core, has addwfc: the add is now in place.
+// The tests are in Change1690_Tests.h. Output on the serial port at 9600 baud.
+// Expected last line: Passed: 28  Failed: 0
+
+#chip 16F1939, 32
+#option Explicit
+
+#define USART_BAUD_RATE 9600
+#define USART_TX_BLOCKING
+#define USART_DELAY OFF
+
+#include "Change1690_Tests.h"
+
+Wait 100 ms
+RunChange1690Tests
+
+Do
+Loop

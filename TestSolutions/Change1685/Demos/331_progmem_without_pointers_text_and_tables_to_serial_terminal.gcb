@@ -1,0 +1,167 @@
+//! The file used in the tutorial...
+/*
+    This demonstration does the same as demo 330, WITHOUT pointers, to show the RAM that ProgMem pointers save.
+
+    The text is held in String variables, as most programs do. Strings live in RAM: each one takes its Dim size
+    plus one byte, all the time, even though the text never changes. Text printed with HSerPrint "..." is also
+    copied into a RAM string before it is sent. The sine table and the LED pattern use Table and ReadTable.
+
+    Resources, build 1685, 18F16Q20 (the compiler summary):
+        this demo (331)   241 bytes RAM, 857 words program memory
+        demo 330          98 bytes RAM, 866 words program memory
+
+    The serial terminal (9600 baud, 8N1) shows the same title and table as demo 330 (not the program memory
+    address, which has no meaning here). Then the LEDs play the same pattern, over and over.
+
+    ************************************************************************
+    @author  EvanV
+    @licence GPL
+    @version 1.00
+    @date    12-12-2026
+    ----- Configuration
+*/
+// Chip Settings.
+#CHIP 18F16Q20
+#OPTION Explicit
+
+
+    #DEFINE USART_BAUD_RATE 9600
+    #DEFINE USART_TX_BLOCKING
+    #DEFINE USART_DELAY OFF
+
+    // PIC PPS Tool version: 0.0.6.5
+
+    #startup InitPPS, 85
+    #define PPSToolPart 18F16Q20
+
+    Sub InitPPS
+
+            // Module: UART pin directions
+            Dir PORTB.7 Out    ' Make TX1 pin an output
+            // Module: UART1
+            RB7PPS = 0x0013    // TX1 > RB7
+
+        End Sub
+    // Add this code segment to your GCBASIC source program
+
+/*
+    Hardware
+    -------------------PORTA----------------
+    Bit#:  -7---6---5---4---3---2---1---0---
+    IO:-------------------------SW-----ADC--
+    -----------------------------------------
+
+    -------------------PORTB----------------
+    Bit#:  -7---6---5---4---3---2---1---0---
+    IO:    TX-----------^-------------------
+    ------------------VDDIO3---------------- You must apply correct Voltage
+
+    ------------------PORTC-----------------
+    Bit#:  -7---6---5---4---3---2---1---0---
+    IO:    LED-LED-LED-LED------^-----------
+    --------------------------VDDIO2-------- You must apply correct Voltage
+*/
+
+// Define constants to make things easier. We can reuse these at any time.
+    #DEFINE LEDPORT LATC
+    #DEFINE LEDD7 PORTC.7
+    #DEFINE LEDD6 PORTC.6
+    #DEFINE LEDD5 PORTC.5
+    #DEFINE LEDD4 PORTC.4
+
+// Set the ports as an output
+    Dir LEDD7 Out
+    Dir LEDD6 Out
+    Dir LEDD5 Out
+    Dir LEDD4 Out
+
+    // Leave the LEDs off to start
+    LEDPORT = LEDPORT And 0x0F
+
+/*
+    The text, in RAM. Each String is sized to its text: a String takes its size plus one byte of RAM
+*/
+    Dim TitleText As String * 32
+    Dim AboutText As String * 52
+    Dim LedText As String * 46
+
+    Dim SineValue As Word
+    Dim TableIndex As Byte
+    Dim PatternIndex As Byte
+    Dim LedValue As Byte
+
+    TitleText = "ProgMem pointers on the 18F16Q20"
+    AboutText = "This text is held in a String variable - it uses RAM"
+    LedText = "Now the LEDs play a pattern read with ReadTable"
+
+//Main program commences here.. everything before this is setup for the board.
+
+    Wait 1 s
+    HSerPrintCRLF 2
+
+    // 1  Print the text
+    HSerPrint TitleText
+    HSerPrintCRLF
+    HSerPrint AboutText
+    HSerPrintCRLF 2
+
+    // 3  The 10th character
+    HSerPrint "The 10th character of TitleText is "
+    HSerPrint Mid( TitleText, 10, 1 )
+    HSerPrintCRLF 2
+
+    // 4  The sine table, with ReadTable. Table element 1 is the first value
+    HSerPrint "Angle    Sine x 1000"
+    HSerPrintCRLF
+    For TableIndex = 0 To 6
+        ReadTable SineTable, TableIndex + 1, SineValue
+        HSerPrint TableIndex * 15
+        HSerPrint Chr(9)
+        HSerPrint SineValue
+        HSerPrintCRLF
+    Next
+    HSerPrintCRLF
+
+    // 5  The LED pattern, with ReadTable. The value 0xFF marks the end: go back to the start
+    HSerPrint LedText
+    HSerPrintCRLF
+
+    PatternIndex = 1
+    Do
+        ReadTable LedPattern, PatternIndex, LedValue
+        PatternIndex++
+        If LedValue = 0xFF Then
+            PatternIndex = 1
+        Else
+            LEDPORT = ( LEDPORT And 0x0F ) Or ( LedValue And 0xF0 )
+            Wait 150 ms
+        End If
+    Loop
+
+// Sine x 1000 for 0, 15, 30 ... 90 degrees
+Table SineTable As Word
+    0
+    259
+    500
+    707
+    866
+    966
+    1000
+End Table
+
+// LED pattern: the top four bits drive the LEDs on RC7 to RC4. 0xFF marks the end
+Table LedPattern
+    0x10
+    0x20
+    0x40
+    0x80
+    0x40
+    0x20
+    0x10
+    0x00
+    0xF0
+    0x00
+    0xF0
+    0x00
+    0xFF
+End Table

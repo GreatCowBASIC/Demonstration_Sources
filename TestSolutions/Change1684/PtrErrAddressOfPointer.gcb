@@ -1,0 +1,17 @@
+#SKIPTEST
+' Pointer proof suite - PtrErrAddressOfPointer: the address of a pointer variable (a pointer to a pointer) is not
+' supported in this version.
+' Expected: Error: @BYTEPTR: the address of a pointer variable is not supported. BYTEPTR itself is the address it holds
+#chip 18F46K22, 64
+#option explicit
+#define ENABLE1684
+
+Dim ByteTable(4) As Byte
+Dim AddressValue As Word
+Dim BytePtr As Byte Pointer
+
+BytePtr = @ByteTable
+AddressValue = @BytePtr
+
+Do
+Loop

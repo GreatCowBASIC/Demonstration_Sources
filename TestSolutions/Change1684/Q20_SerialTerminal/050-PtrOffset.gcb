@@ -1,0 +1,82 @@
+' Serial terminal version for the 18F16Q20 of ProofSuite\PtrOffset.gcb - made by Tools\make_q20_serial_tests.py.
+' Pointer proof suite - PtrOffset: the address of an array element, @Name(ElementIndex), and Word pointers
+' stepping two bytes per element. Stands in for sd.h taking a record at an offset inside a sector buffer.
+' Expected on the serial terminal (9600 8N1, TX on RB7): every check PASS, then RESULT: PASS.
+' Semantics this test assumes:
+'   - @Name(ElementIndex) = @Name + ElementIndex * element size, for a constant or a variable index;
+'   - pointer arithmetic is scaled by the pointee size (decision 0c): a Word pointer += 1 moves 2 bytes;
+'   - a Byte pointer may be aimed at a Word element (raw address, no type check), as checks 13-14 do.
+#chip 18F16Q20, 64
+#option explicit
+#define ENABLE1684
+#include "PtrCheckSerial.h"
+
+Dim SectorBuffer(40) As Byte
+Dim WordTable(10) As Word
+Dim BytePtr As Byte Pointer
+Dim WordPtr As Word Pointer
+Dim RecordIndex As Byte
+Dim ElementIndex As Byte
+Dim ReadValue As Byte
+Dim ReadWord As Word
+
+TestTitle "PtrOffset"
+TestStart
+
+' Fill with ordinary array writes: SectorBuffer(N) = N, WordTable(N) = N * 1000
+For ElementIndex = 0 To 39
+    SectorBuffer(ElementIndex) = ElementIndex
+Next
+For ElementIndex = 0 To 9
+    WordTable(ElementIndex) = ElementIndex * 1000
+Next
+
+' 1-2: address of an element, constant index
+BytePtr = @SectorBuffer(10)
+ReadValue = *BytePtr
+CheckByte 1, ReadValue, 10
+CheckWord 2, BytePtr, @SectorBuffer + 10
+
+' 3-4: address of an element, variable index
+RecordIndex = 25
+BytePtr = @SectorBuffer(RecordIndex)
+ReadValue = *BytePtr
+CheckByte 3, ReadValue, 25
+CheckWord 4, BytePtr, @SectorBuffer + 25
+
+' 5-7: a Word pointer reads whole Words and steps 2 bytes per element
+WordPtr = @WordTable
+ReadWord = *WordPtr
+CheckWord 5, ReadWord, 0
+WordPtr += 1
+ReadWord = *WordPtr
+CheckWord 6, ReadWord, 1000
+CheckWord 7, WordPtr, @WordTable + 2
+
+' 8-9: address of a Word element is scaled too
+WordPtr = @WordTable(7)
+ReadWord = *WordPtr
+CheckWord 8, ReadWord, 7000
+CheckWord 9, WordPtr, @WordTable + 14
+
+' 10: index form on a Word pointer (element 7 + 2 = element 9)
+ReadWord = WordPtr(2)
+CheckWord 10, ReadWord, 9000
+
+' 11-12: write through a Word pointer with post-increment; the pointer moves 2 bytes
+*WordPtr++ = 0xABCD
+CheckWord 11, WordTable(7), 0xABCD
+CheckWord 12, WordPtr, @WordTable + 16
+
+' 13-14: a Byte pointer on a Word element sees its low byte, then its high byte
+BytePtr = @WordTable(7)
+ReadValue = *BytePtr
+CheckByte 13, ReadValue, 0xCD
+ReadValue = BytePtr(1)
+CheckByte 14, ReadValue, 0xAB
+
+' 15: neighbours of the written Word are unchanged
+CheckWord 15, WordTable(6), 6000
+CheckWord 16, WordTable(8), 8000
+
+TestFinish

@@ -1,0 +1,19 @@
+#SKIPTEST
+' Pointer proof suite - PtrErrIncInCondition: *Name++ in a condition is an error, because the move is placed after
+' the line and would happen inside the If block.
+' Expected: Error: *BYTEPTR++ is not allowed in a condition: move the pointer on a line of its own (BYTEPTR += 1)
+#chip 18F46K22, 64
+#option explicit
+#define ENABLE1684
+
+Dim ByteTable(4) As Byte
+Dim ResultValue As Byte
+Dim BytePtr As Byte Pointer
+
+BytePtr = @ByteTable
+If *BytePtr++ = 3 Then
+    ResultValue = 1
+End If
+
+Do
+Loop

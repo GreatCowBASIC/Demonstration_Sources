@@ -1,3 +1,5 @@
+Demonstration_Sources.git\Touch_Sensor_Solutions\Microchip_mTouch
+
 # How the mTouch demo works: CVD touch sensing in GCBASIC
 
 Program: `GCBASIC_firmware_for_Microchip_Curiosity_board_16F1619.gcb` (version 1.05), on the Microchip Curiosity

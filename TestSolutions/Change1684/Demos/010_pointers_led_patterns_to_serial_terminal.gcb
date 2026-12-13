@@ -1,0 +1,255 @@
+//! The file used in the tutorial...
+/*
+    This demonstration shows pointers (build 1684 or later).
+
+    Four LED patterns are stored in four different arrays. ONE routine, PlayPattern, plays any of them:
+    it is given a pointer to the pattern - the address of the array - not the array itself.
+    A table of addresses picks the pattern, so adding a pattern needs no new code.
+
+    What it shows:
+      @Array            the address of an array
+      Dim ... Pointer   a variable that holds an address
+      *Pointer++        read the value at the address, then move on to the next element
+      In ... Pointer    a sub or function parameter that receives an address
+
+    The LEDs play a pattern over and over. Press the switch to move on to the next pattern.
+    The serial terminal (9600 baud, 8N1) shows each pattern, its address in RAM, and the LEDs as * and .
+
+    ************************************************************************
+    @author  EvanV
+    @licence GPL
+    @version 1.00
+    @date    10-12-2026
+    ----- Configuration
+*/
+// Chip Settings.
+#CHIP 18F16Q20
+#OPTION Explicit
+
+// Pointers are opt-in in build 1684
+#DEFINE ENABLE1684
+
+    #DEFINE USART_BAUD_RATE 9600
+    #DEFINE USART_TX_BLOCKING
+    #DEFINE USART_DELAY OFF
+
+    // PIC PPS Tool version: 0.0.6.5
+
+    #startup InitPPS, 85
+    #define PPSToolPart 18F16Q20
+
+    Sub InitPPS
+
+            // Module: UART pin directions
+            Dir PORTB.7 Out    ' Make TX1 pin an output
+            // Module: UART1
+            RB7PPS = 0x0013    // TX1 > RB7
+
+        End Sub
+    // Add this code segment to your GCBASIC source program
+
+/*
+    Hardware
+    -------------------PORTA----------------
+    Bit#:  -7---6---5---4---3---2---1---0---
+    IO:-------------------------SW-----ADC--
+    -----------------------------------------
+
+    -------------------PORTB----------------
+    Bit#:  -7---6---5---4---3---2---1---0---
+    IO:    TX-----------^-------------------
+    ------------------VDDIO3---------------- You must apply correct Voltage
+
+    ------------------PORTC-----------------
+    Bit#:  -7---6---5---4---3---2---1---0---
+    IO:    LED-LED-LED-LED------^-----------
+    --------------------------VDDIO2-------- You must apply correct Voltage
+*/
+
+// Define constants to make things easier. We can reuse these at any time.
+    #DEFINE LEDPORT LATC
+    #DEFINE LEDD7 PORTC.7
+    #DEFINE LEDD6 PORTC.6
+    #DEFINE LEDD5 PORTC.5
+    #DEFINE LEDD4 PORTC.4
+
+// Set the ports as an output
+    Dir LEDD7 Out
+    Dir LEDD6 Out
+    Dir LEDD5 Out
+    Dir LEDD4 Out
+
+    #DEFINE SWITCHIN      PORTA.2
+    Dir     SWITCHIN      In
+    // The switch is active high: RA2 reads 0 when the switch is up and 1 (3V3) when pressed
+    #DEFINE DOWN          1
+
+// Time each LED step is shown, in ms
+    #DEFINE STEP_MS       200
+
+//*****************************************************************************************************
+//Main program commences here.. everything before this is setup for the board.
+
+// The patterns. The LEDs are bits 7 to 4. Assigning a list sets element 0 of a Byte array to the
+// number of items, so element 0 of each pattern is its length - PlayPattern reads it first.
+    Dim ChaseLeft(8) As Byte
+    Dim Bounce(8) As Byte
+    Dim FillUp(8) As Byte
+    Dim Alternate(8) As Byte
+    ChaseLeft = 0x10, 0x20, 0x40, 0x80
+    Bounce    = 0x10, 0x20, 0x40, 0x80, 0x40, 0x20
+    FillUp    = 0x00, 0x10, 0x30, 0x70, 0xF0, 0x70, 0x30, 0x10
+    Alternate = 0x50, 0xA0
+
+// A table of addresses: entry N is the address of pattern N. A pointer is a Word, so a Word array can
+// hold pointers. Change the order here, or add a pattern, without touching PlayPattern.
+    #DEFINE PATTERN_COUNT 4
+    Dim PatternTable(PATTERN_COUNT) As Word
+    PatternTable(1) = @ChaseLeft
+    PatternTable(2) = @Bounce
+    PatternTable(3) = @FillUp
+    PatternTable(4) = @Alternate
+
+    Dim PatternNumber As Byte
+    Dim PatternPtr As Byte Pointer
+    Dim SkipPattern As Bit
+
+    HSerPrintCRLF
+    HSerPrintStringCRLF "Pointers: one routine plays any pattern"
+
+Do
+    For PatternNumber = 1 To PATTERN_COUNT
+
+        // Take the address of this pattern from the table
+        PatternPtr = PatternTable(PatternNumber)
+
+        ShowPatternHeader PatternNumber, PatternPtr
+
+        // Play this pattern over and over until the switch is pressed
+        SkipPattern = FALSE
+        Do
+            // The same routine for every pattern: it gets the address, not the array
+            PlayPattern PatternPtr
+        Loop Until SkipPattern = TRUE
+
+    Next
+Loop
+
+
+// Play one pattern on the LEDs and the terminal.
+// StepPtr points at element 0 of a pattern: the number of steps, then the steps.
+Sub PlayPattern(In StepPtr As Byte Pointer)
+    Dim StepCount As Byte
+    Dim StepValue As Byte
+
+    // Element 0 is the length; *StepPtr++ reads it and moves on to element 1
+    StepCount = *StepPtr++
+
+    Repeat StepCount
+        // Read this step, and move the pointer on to the next one
+        StepValue = *StepPtr++
+
+        // Set the four LEDs (bits 7 to 4) and keep the other bits of the port as they are
+        LEDPORT = ( LEDPORT And 0x0F ) Or ( StepValue And 0xF0 )
+        ShowLeds StepValue
+
+        Wait STEP_MS ms
+        If funcKeyPressed() = TRUE Then
+            SkipPattern = TRUE
+            HSerPrintStringCRLF "  switch: next pattern"
+            Exit Sub
+        End If
+    End Repeat
+End Sub
+
+
+// A second routine that works on any pattern through a pointer: count the LEDs that light up.
+Function LitLedCount(In CountPtr As Byte Pointer) As Byte
+    Dim StepCount As Byte
+    Dim StepValue As Byte
+
+    LitLedCount = 0
+    StepCount = *CountPtr++
+    Repeat StepCount
+        StepValue = *CountPtr++
+        If StepValue.4 = 1 Then LitLedCount++
+        If StepValue.5 = 1 Then LitLedCount++
+        If StepValue.6 = 1 Then LitLedCount++
+        If StepValue.7 = 1 Then LitLedCount++
+    End Repeat
+End Function
+
+
+// Print the pattern's number, name, address and size
+Sub ShowPatternHeader(In HeaderNumber As Byte, In HeaderPtr As Byte Pointer)
+    Dim PatternAddress As Word
+
+    HSerPrintCRLF
+    HSerPrint "Pattern "
+    HSerPrint HeaderNumber
+    HSerPrint ": "
+    Select Case HeaderNumber
+        Case 1: HSerPrint "ChaseLeft"
+        Case 2: HSerPrint "Bounce"
+        Case 3: HSerPrint "FillUp"
+        Case 4: HSerPrint "Alternate"
+    End Select
+
+    // The pointer itself is the address (a Word)
+    PatternAddress = HeaderPtr
+    HSerPrint "  at address 0x"
+    HSerPrint Hex( PatternAddress_H )
+    HSerPrint Hex( PatternAddress )
+
+    // *HeaderPtr is element 0 of the pattern: its number of steps
+    HSerPrint ", "
+    HSerPrint *HeaderPtr
+    HSerPrint " steps, "
+    HSerPrint LitLedCount( HeaderPtr )
+    HSerPrint " LEDs lit"
+    HSerPrintCRLF
+End Sub
+
+
+// Show the four LEDs on the terminal, LED D7 first: * is on, . is off
+Sub ShowLeds(In LedValue As Byte)
+    HSerPrint "  "
+    If LedValue.7 = 1 Then HSerPrint "* " Else HSerPrint ". "
+    If LedValue.6 = 1 Then HSerPrint "* " Else HSerPrint ". "
+    If LedValue.5 = 1 Then HSerPrint "* " Else HSerPrint ". "
+    If LedValue.4 = 1 Then HSerPrint "*" Else HSerPrint "."
+    HSerPrintCRLF
+End Sub
+
+
+// This is function, it returns the state of the switch
+    Function  funcKeyPressed as Bit
+
+        // Define some variables
+        Dim CurrentSwitchState As Bit
+        Dim LastSwitchState As Bit
+
+        wait 1 ms
+
+        // Is the switch pressed down ?
+        If ( SWITCHIN = DOWN ) Then
+            // Set the state
+            CurrentSwitchState = TRUE
+        Else
+            // So, switch is therefore UP/released
+            CurrentSwitchState = FALSE
+        End If
+
+        // This check ensures the state of the switch ....
+        // ensure the switch has changed state
+        If ( CurrentSwitchState <> LastSwitchState ) AND ( CurrentSwitchState = TRUE ) Then
+            // Return the state value - returns TRUE
+            funcKeyPressed = TRUE
+        Else
+            // Switch is not down
+            funcKeyPressed = FALSE
+        End If
+
+        LastSwitchState = CurrentSwitchState
+
+    End Function

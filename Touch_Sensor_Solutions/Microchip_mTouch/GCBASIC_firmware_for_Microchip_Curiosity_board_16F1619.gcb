@@ -50,7 +50,7 @@ disassembled): a two-phase differential CVD reading on the pad pin RC1/AN5 alone
 
 // ---- Configuration
 #CHIP 16F1619, 32
-#CONFIG MCLRE_ON
+#CONFIG MCLRE_ON, LVP_ON
 
 #startup InitPPS, 85
 #define PPSToolPart 16f1619
@@ -80,7 +80,7 @@ Dir PORTC.5 Out
 #DEFINE POT1 AN4
 Dir PORTC.0 In
 
-#DEFINE WAITSECS 1
+#DEFINE WAITMSECS 100
 
 // ---- Variables
 Dim PWMSetCounter As Word
@@ -94,7 +94,7 @@ Dim TouchState As Byte
 
 // The pad: an output (driven low between measurements), analog
 Set ANSELC.1 = 1
-Set LATC.1 = 0
+PORTC.1 = 0
 Dir PORTC.1 Out
 TouchFiltered = 0
 TouchSum = 0
@@ -102,12 +102,12 @@ TouchBaseline = 0
 TouchState = 0
 
 // ---- Main
-Wait WAITSECS s
+Wait WAITMSECS ms
 Set LED4 = 1
 Set LED5 = 1
 Set LED6 = 1
 Set LED7 = 1
-Wait WAITSECS s
+Wait WAITMSECS ms
 Set LED7 = 0
 Set LED6 = 0
 Set LED5 = 1
@@ -138,7 +138,7 @@ Do Forever
             PWMDirection = 1
         End If
 
-        ReadmTouch
+        ReadmTouch()
     End If
 
     PWMSetCounter++
@@ -212,7 +212,7 @@ Sub ReadmTouch
 
     TouchSum = 0
     For TouchCount = 1 To 8
-        TouchRaw = CVDRead
+        TouchRaw = CVDRead()
         If TouchRaw > TouchFiltered Then TouchFiltered++
         If TouchRaw < TouchFiltered Then TouchFiltered--
         TouchSum = TouchSum + TouchFiltered

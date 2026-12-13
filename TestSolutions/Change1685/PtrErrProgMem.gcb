@@ -1,0 +1,45 @@
+#SKIPTEST
+' Pointer proof suite - PtrErrProgMem: each misuse of a ProgMem pointer gives its own error, at its own line.
+' Expected errors, in order:
+'   line 22  PointerProgMemBadType       Long ProgMem Pointer
+'   line 30  PointerProgMemNotData       set from a RAM array
+'   line 31  PointerProgMemBadSource     set from a number
+'   line 32  PointerProgMemTypeMismatch  Byte ProgMem Pointer set from a Word DATA block
+'   line 33  PointerProgMemBadSource     set from a RAM pointer
+'   line 35  PointerProgMemReadOnly      *Name = Value
+'   line 36  PointerProgMemReadOnly      *Name++ = Value
+'   line 37  PointerProgMemReadOnly      Name(Index) = Value
+' This program does not compile: it checks the messages.
+
+#chip 18F46K22, 64
+#option explicit
+#define ENABLE1684
+
+Dim TextPtr As Byte ProgMem Pointer
+Dim RamPtr As Byte Pointer
+Dim RamBuffer(4) As Byte
+
+Dim LongPtr As Long ProgMem Pointer
+
+TextPtr = @ByteBlock
+RamPtr = @RamBuffer
+
+
+
+
+TextPtr = @RamBuffer
+TextPtr = 0x100
+TextPtr = @WordBlock
+TextPtr = RamPtr
+
+*TextPtr = 5
+*TextPtr++ = 5
+TextPtr(1) = 5
+
+DATA ByteBlock As Byte
+    1, 2, 3
+End DATA
+
+DATA WordBlock As Word
+    0x1234
+End DATA

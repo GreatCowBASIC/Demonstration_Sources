@@ -1,0 +1,94 @@
+' Serial terminal version for the 18F16Q20 of ProofSuite\PtrBasic.gcb - made by Tools\make_q20_serial_tests.py.
+' Pointer proof suite - PtrBasic: declare a pointer, take an address with @, read and write through *.
+' Expected on the serial terminal (9600 8N1, TX on RB7): every check PASS, then RESULT: PASS.
+' Semantics this test assumes:
+'   - a bare pointer name in an expression is its address (a Word), so it can be copied and compared;
+'   - *Name is the element the pointer addresses; Name(ElementIndex) indexes from it, as for an array parameter.
+#chip 18F16Q20, 64
+#option explicit
+#define ENABLE1684
+#include "PtrCheckSerial.h"
+
+Dim TargetByte As Byte
+Dim ReadValue As Byte
+Dim TableIndex As Byte
+Dim ByteTable(8) As Byte
+Dim BytePtr As Byte Pointer
+Dim OtherPtr As Byte Pointer
+
+TestTitle "PtrBasic"
+TestStart
+
+' 1: write through a pointer to a scalar
+TargetByte = 0
+BytePtr = @TargetByte
+*BytePtr = 0x5A
+CheckByte 1, TargetByte, 0x5A
+
+' 2: read through it
+TargetByte = 0xC3
+ReadValue = *BytePtr
+CheckByte 2, ReadValue, 0xC3
+
+' 3: a dereference inside a calculation
+ReadValue = *BytePtr + 1
+CheckByte 3, ReadValue, 0xC4
+
+' 4: multiply next to a dereference (the * prefix must not be taken as a second multiply)
+TargetByte = 3
+ReadValue = 5 * *BytePtr
+CheckByte 4, ReadValue, 15
+
+' 5: a dereference in an If condition
+ReadValue = 0
+If *BytePtr = 3 Then
+    ReadValue = 1
+End If
+CheckByte 5, ReadValue, 1
+
+' 6: a dereference passed straight to a sub parameter
+CheckByte 6, *BytePtr, 3
+
+' Fill the table with ordinary array writes: element N = N * 3 + 1
+For TableIndex = 0 To 7
+    ByteTable(TableIndex) = TableIndex * 3 + 1
+Next
+
+' 7: a pointer to an array addresses element 0
+BytePtr = @ByteTable
+ReadValue = *BytePtr
+CheckByte 7, ReadValue, 1
+
+' 8: index form on a pointer (element 5 = 16)
+ReadValue = BytePtr(5)
+CheckByte 8, ReadValue, 16
+
+' 9: write with the index form, read back as an ordinary array element
+BytePtr(2) = 0xEE
+CheckByte 9, ByteTable(2), 0xEE
+
+' 10-11: copy a pointer and move the copy; the original does not move
+OtherPtr = BytePtr
+OtherPtr += 3
+ReadValue = *OtherPtr
+CheckByte 10, ReadValue, 10
+ReadValue = *BytePtr
+CheckByte 11, ReadValue, 1
+
+' 12-13: a pointer's value is its address
+CheckWord 12, BytePtr, @ByteTable
+CheckWord 13, OtherPtr, @ByteTable + 3
+
+' 14: compare two pointers
+ReadValue = 0
+OtherPtr = @ByteTable
+If OtherPtr = BytePtr Then
+    ReadValue = 1
+End If
+CheckByte 14, ReadValue, 1
+
+' 15-16: the writes went only where they were aimed (the elements either side of 2 are unchanged)
+CheckByte 15, ByteTable(1), 4
+CheckByte 16, ByteTable(3), 10
+
+TestFinish

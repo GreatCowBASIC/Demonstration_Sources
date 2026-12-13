@@ -1,0 +1,10 @@
+#SKIPTEST
+' Change 1683: a user variable really called SynErr, used without Dim, is still reported when there is no other error.
+' Expected (build 1683, as build 1682): Error: Variable SYNERR was not explicitly declared
+#chip 18F46K22, 64
+#option explicit
+Dim ResultValue As Byte
+SynErr = 5
+ResultValue = SynErr + 1
+Do
+Loop

@@ -1,0 +1,96 @@
+' Pointer proof suite - ProgMemBasic: read DATA blocks in program memory through an address held in a variable,
+' with the system.h methods ProgMemSetAddress, ProgMemRead, ProgMemReadNext, ProgMemReadWord, ProgMemReadWordNext, ProgMemSkip and
+' ProgMemSkipWord.
+' Expected: TestResult = PTR_PASS (0x55), FailedCheck = 0.
+' The expected values come from an ordinary RAM array and constants, never from program memory, so they are an
+' independent oracle.
+
+#chip 18F46K22, 64
+#option explicit
+
+#include "PtrCheck.h"
+
+Dim ProgMemAddress As Word
+Dim LongAddress As Long
+Dim ByteBlockStart As Word
+Dim WordBlockStart As Word
+Dim ByteValue As Byte
+Dim WordValue As Word
+Dim ExpectedBytes(6) As Byte
+Dim ByteIndex As Byte
+Dim MismatchCount As Byte
+
+TestStart
+
+' The start of each DATA block, set the portable way
+ProgMemSetAddress ByteBlockStart, @ByteBlock
+ProgMemSetAddress WordBlockStart, @WordBlock
+
+ExpectedBytes(0) = 1
+ExpectedBytes(1) = 2
+ExpectedBytes(2) = 3
+ExpectedBytes(3) = 250
+ExpectedBytes(4) = 0x41
+ExpectedBytes(5) = 0x42
+
+' 1, 2: a single read, at the start and part way into the block
+ProgMemAddress = ByteBlockStart
+CheckByte 1, ProgMemRead( ProgMemAddress ), 1
+CheckByte 2, ProgMemRead( ProgMemAddress + 3 ), 250
+' 3: ProgMemRead leaves the address alone
+CheckWord 3, ProgMemAddress, ByteBlockStart
+
+' 4: walk the whole block with ProgMemReadNext, string bytes included
+MismatchCount = 0
+For ByteIndex = 0 To 5
+    ProgMemReadNext ProgMemAddress, ByteValue
+    If ByteValue <> ExpectedBytes(ByteIndex) Then
+        MismatchCount = MismatchCount + 1
+    End If
+Next
+CheckByte 4, MismatchCount, 0
+' 5: the address ends one byte past the block
+CheckWord 5, ProgMemAddress, ByteBlockStart + 6
+
+' 6, 7: words
+ProgMemAddress = WordBlockStart
+CheckWord 6, ProgMemReadWord( ProgMemAddress ), 0x1234
+ProgMemReadWordNext ProgMemAddress, WordValue
+ProgMemReadWordNext ProgMemAddress, WordValue
+CheckWord 7, WordValue, 0x0567
+' 8: the address ends one word past the second word
+WordValue = ProgMemReadWord( ProgMemAddress )
+CheckWord 8, WordValue, 0x2ABC
+
+' 9: ProgMemSkip moves on whole bytes
+ProgMemAddress = ByteBlockStart
+ProgMemSkip ProgMemAddress, 4
+CheckByte 9, ProgMemRead( ProgMemAddress ), 0x41
+
+' 10: ProgMemSkipWord moves on whole words
+ProgMemAddress = WordBlockStart
+ProgMemSkipWord ProgMemAddress, 2
+CheckWord 10, ProgMemReadWord( ProgMemAddress ), 0x2ABC
+
+' 11, 12: a Long address variable works the same way
+ProgMemSetAddress LongAddress, @ByteBlock
+ProgMemSkip LongAddress, 3
+ProgMemReadNext LongAddress, ByteValue
+CheckByte 11, ByteValue, 250
+CheckByte 12, ProgMemRead( LongAddress ), 0x41
+
+' 13: ProgMemRead inside a calculation
+ProgMemAddress = ByteBlockStart
+ByteValue = ProgMemRead( ProgMemAddress ) + ProgMemRead( ProgMemAddress + 1 ) * 10
+CheckByte 13, ByteValue, 21
+
+TestFinish
+
+DATA ByteBlock As Byte
+    1, 2, 3, 250
+    "AB"
+End DATA
+
+DATA WordBlock As Word
+    0x1234, 0x0567, 0x2ABC
+End DATA

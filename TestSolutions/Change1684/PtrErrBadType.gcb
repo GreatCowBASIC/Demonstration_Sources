@@ -1,0 +1,11 @@
+#SKIPTEST
+' Pointer proof suite - PtrErrBadType: a pointer to a type other than Byte, Word, Integer or Long is an error.
+' Expected: Error: Invalid pointer type STRING for TEXTPTR: use Byte, Word, Integer or Long Pointer
+#chip 18F46K22, 64
+#option explicit
+#define ENABLE1684
+
+Dim TextPtr As String Pointer
+
+Do
+Loop
