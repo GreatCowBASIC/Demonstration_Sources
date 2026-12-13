@@ -1,0 +1,113 @@
+/*
+    SingleToString: range limits, infinity, NaN and rounding
+
+    Shows SingleToString for values that printed wrong digits before: very large and very small values,
+    infinity, NaN and the rounding of the 8th decimal place.
+
+    Each test prints the result, its IEEE-754 bit pattern, the expected bit pattern and PASS or FAIL.
+    Inputs are set from their bit patterns so the test does not depend on how the compiler converts a constant.
+    Check a pattern at https://www.h-schmidt.net/FloatConverter/IEEE754.html
+
+    Library fixes proved: C1 (1e30 printed 6.31088733), C2 (Inf and NaN printed as integers), C3 (5e-8 gave Error),
+    C4 (last digit cut off), C5 (denormal printed without the sign place) (system.h / string.h, 12 December 2026)
+    Serial terminal: 9600 baud.
+*/
+// Chip Settings
+#CHIP 18F26K20
+    #OPTION Explicit
+
+
+    #DEFINE USART_BAUD_RATE 9600
+    #DEFINE USART_TX_BLOCKING
+    #DEFINE USART_DELAY OFF
+
+
+// *****************************************************************************************************
+
+    //! Wait 200 ms to permit any remote serial terminal to settle.
+      wait 200 ms
+
+// ---------- Variable definition and main program ---------------------------------
+
+    Dim InputA, InputB, Result as Single
+    Dim PassCount, FailCount, TestFlag as Byte
+    PassCount = 0
+    FailCount = 0
+
+    HSerPrintCRLF
+    HSerPrintStringCRLF "SingleToString: range limits, infinity, NaN and rounding"
+
+    HSerPrint "1e30: "
+    InputA = BitsToSingle(0x7149F2CA)
+    CheckString "Error "
+
+    HSerPrint "+Inf: "
+    InputA = BitsToSingle(0x7F800000)
+    CheckString " Inf"
+
+    HSerPrint "-Inf: "
+    InputA = BitsToSingle(0xFF800000)
+    CheckString "-Inf"
+
+    HSerPrint "NaN: "
+    InputA = BitsToSingle(0x7FC00000)
+    CheckString "NaN"
+
+    HSerPrint "5e-8: "
+    InputA = BitsToSingle(0x3356BF95)
+    CheckString " 0.00000005"
+
+    HSerPrint "1e-6: "
+    InputA = BitsToSingle(0x358637BD)
+    CheckString " 0.000001"
+
+    HSerPrint "12345.678: "
+    InputA = BitsToSingle(0x4640E6B6)
+    CheckString " 12345.67773438"
+
+    HSerPrint "-273.15: "
+    InputA = BitsToSingle(0xC3889333)
+    CheckString "-273.1499939"
+
+    HSerPrint "Denormal: "
+    InputA = BitsToSingle(0x00000001)
+    CheckString " 0.0"
+
+    HSerPrintCRLF
+    HSerPrint "Passed: "
+    HSerPrint PassCount
+    HSerPrint "  Failed: "
+    HSerPrint FailCount
+    HSerPrintCRLF
+
+    Do Forever
+    Loop
+
+// ---------- Subroutines ---------------------------------
+
+//! Set a Single from its IEEE-754 bit pattern
+Function BitsToSingle ( In SingleBits as Long ) as Single
+    [byte]BitsToSingle = [byte]SingleBits
+    BitsToSingle_H = SingleBits_H
+    BitsToSingle_U = SingleBits_U
+    BitsToSingle_E = SingleBits_E
+End Function
+
+//! Print SingleToString of a value and compare it with the expected text
+Sub CheckString ( In ExpectedText as String )
+    Dim ResultText, ExpectText as String * 24
+    'Copy the parameter: a string parameter used directly in an If compares the wrong memory (compiler build 1685)
+    ExpectText = ExpectedText
+    ResultText = SingleToString(InputA)
+    HSerPrint "["
+    HSerPrint ResultText
+    HSerPrint "]  expected ["
+    HSerPrint ExpectedText
+    If ResultText = ExpectText Then
+        HSerPrintStringCRLF "]  PASS"
+        PassCount++
+    Else
+        HSerPrintStringCRLF "]  FAIL"
+        FailCount++
+    End If
+End Sub

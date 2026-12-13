@@ -31,26 +31,39 @@
 
 //! Lots of tests!!
 //! Maths, timer running, events happening, more maths and show some debug
+//! The Timer0 interrupt keeps running while the Single maths run, to show the maths are not upset by interrupts.
 
     //! Uncomment SYSSINGLECALCS_DEBUG to show debug
     // #DEFINE SYSSINGLECALCS_DEBUG
 
     Dim myCircumference, myRadius, myPi as Single 
     Dim myLong As Long
-    Dim ISRcounter as Byte
+    Dim ISRTicks, ISRSeconds, mySeconds as Word
     
     #script
             cPI = 22/7
+            // Timer0 overflows each second: clock Fosc/4, prescaler 256, 8-bit count
+            ISR_TICKS_PER_SECOND = Int( ChipMHz * 1000000 / 4 / 256 / 256 )
     #endscript
 
     // Initialise the timer and ISR as a test
-        InitTimer0 Osc, PRE0_64
-        //    Start the Timer
+        ISRTicks = 0
+        ISRSeconds = 0
+
+        #ifdef Var(T0CON1)
+            // Timer0 with T0CON0/T0CON1 registers: clock source, prescaler and postscaler
+            InitTimer0 Osc, PRE0_256 + TMR0_FOSC4, POST0_1
+            // In 8-bit mode TMR0H is the period register: overflow after 256 counts
+            TMR0H = 255
+        #endif
+        #ifndef Var(T0CON1)
+            // Timer0 with OPTION_REG or T0CON register: use the PS0_ prescaler constants here
+            InitTimer0 Osc, PS0_256
+        #endif
+
+        // Start the timer, then call ISR on each overflow
         StartTimer 0
-
-        // Every ~1 sec.  
-        SetTimer ( 0 , 3036  )
-
+        On Interrupt Timer0Overflow Call ISR
 
     HserPrintCRLF   
 
@@ -59,9 +72,6 @@
 
         HSerPrintStringCRLF "Initial = " + SingleToString ( cPI )
         HSerPrintStringCRLF "Initial = 0x" + SingleToHex ( cPI )
-       
-        // Single maths are long running, may need to turn interrupt off
-        On Interrupt Timer0Overflow Ignore
 
         myRadius = 11.5
 
@@ -69,17 +79,17 @@
         myCircumference = cPI * myRadius * 2
             
 
-        HSerPrint "Result   72.28570556 = "
+        HSerPrint "Result   72.2857132  = "
             HSerPrintStringCRLF SingleToString ( myCircumference )
-        HSerPrint "Result  0x42909248   =  0x"
+        HSerPrint "Result  0x42909249   =  0x"
             HSerPrintStringCRLF SingleToHex ( myCircumference )
 
         // Single * Single
         myPi = 3.142857142857143
         myCircumference = myPi  * myRadius * 2
-        HSerPrint "Result   72.28570556 = "
+        HSerPrint "Result   72.2857132  = "
             HSerPrintStringCRLF SingleToString ( myCircumference )
-        HSerPrint "Result  0x42909248   =  0x"
+        HSerPrint "Result  0x42909249   =  0x"
             HSerPrintStringCRLF SingleToHex ( myCircumference )
 
         // Single * Single - zero check
@@ -95,9 +105,14 @@
         // Assign Single to Long 
         myLong = myCircumference 
         HSerPrintStringCRLF "MyLong  = " + LongToString ( myLong )
-        HSerPrintCRLF
 
-        // On Interrupt Timer0Overflow Call ISR
+        // Copy the ISR's seconds count with interrupts off, so the ISR cannot change it half way through the copy
+        IntOff
+        mySeconds = ISRSeconds
+        IntOn
+        HSerPrint "Seconds counted by the ISR = "
+        HSerPrint mySeconds
+        HSerPrintCRLF 2
             
         Wait 5 s
 
@@ -105,9 +120,11 @@
 
 
     Sub ISR
-        ISRcounter++
-        If ISRcounter = 0 then 
-            HSerPrintStringCRLF "In ISR"
-            Wait 10 ms
+        // Keep the ISR short: no Single maths, no strings, no serial output and no waits here.
+        // Count Timer0 overflows, and a second each time ISR_TICKS_PER_SECOND overflows have passed.
+        ISRTicks++
+        If ISRTicks >= ISR_TICKS_PER_SECOND Then
+            ISRTicks = 0
+            ISRSeconds++
         End If
     End Sub

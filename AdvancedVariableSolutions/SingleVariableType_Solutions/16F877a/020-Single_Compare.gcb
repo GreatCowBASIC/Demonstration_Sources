@@ -1,0 +1,150 @@
+/*
+    Single comparisons: =, <, > with zero, negative numbers and NaN
+
+    Shows the IEEE-754 comparison rules: +0 equals -0, a NaN equals nothing (not even itself) and is not
+    less or greater than anything.
+
+    Each test prints the result, its IEEE-754 bit pattern, the expected bit pattern and PASS or FAIL.
+    Inputs are set from their bit patterns so the test does not depend on how the compiler converts a constant.
+    Check a pattern at https://www.h-schmidt.net/FloatConverter/IEEE754.html
+
+    Library fixes proved: = and < rewritten in GCBASIC (on AVR < was not implemented) (system.h / string.h, 12 December 2026)
+    Serial terminal: 9600 baud.
+*/
+// Chip Settings
+#CHIP 16F877A
+    #OPTION Explicit
+
+
+    #DEFINE USART_BAUD_RATE 9600
+    #DEFINE USART_TX_BLOCKING
+    #DEFINE USART_DELAY OFF
+
+
+// *****************************************************************************************************
+
+    //! Wait 200 ms to permit any remote serial terminal to settle.
+      wait 200 ms
+
+// ---------- Variable definition and main program ---------------------------------
+
+    Dim InputA, InputB, Result as Single
+    Dim PassCount, FailCount, TestFlag as Byte
+    PassCount = 0
+    FailCount = 0
+
+    HSerPrintCRLF
+    HSerPrintStringCRLF "Single comparisons: =, <, > with zero, negative numbers and NaN"
+
+    HSerPrint "0 = -0: "
+    InputA = BitsToSingle(0x00000000)
+    InputB = BitsToSingle(0x80000000)
+    TestFlag = FALSE
+    If InputA = InputB Then TestFlag = TRUE
+    CheckBool TestFlag, TRUE
+
+    HSerPrint "NaN = NaN: "
+    InputA = BitsToSingle(0x7FC00000)
+    InputB = BitsToSingle(0x7FC00000)
+    TestFlag = FALSE
+    If InputA = InputB Then TestFlag = TRUE
+    CheckBool TestFlag, FALSE
+
+    HSerPrint "2.5 = -2.5: "
+    InputA = BitsToSingle(0x40200000)
+    InputB = BitsToSingle(0xC0200000)
+    TestFlag = FALSE
+    If InputA = InputB Then TestFlag = TRUE
+    CheckBool TestFlag, FALSE
+
+    HSerPrint "-2 < -1: "
+    InputA = BitsToSingle(0xC0000000)
+    InputB = BitsToSingle(0xBF800000)
+    TestFlag = FALSE
+    If InputA < InputB Then TestFlag = TRUE
+    CheckBool TestFlag, TRUE
+
+    HSerPrint "-1 < -2: "
+    InputA = BitsToSingle(0xBF800000)
+    InputB = BitsToSingle(0xC0000000)
+    TestFlag = FALSE
+    If InputA < InputB Then TestFlag = TRUE
+    CheckBool TestFlag, FALSE
+
+    HSerPrint "-1 < 1: "
+    InputA = BitsToSingle(0xBF800000)
+    InputB = BitsToSingle(0x3F800000)
+    TestFlag = FALSE
+    If InputA < InputB Then TestFlag = TRUE
+    CheckBool TestFlag, TRUE
+
+    HSerPrint "-0 < 0: "
+    InputA = BitsToSingle(0x80000000)
+    InputB = BitsToSingle(0x00000000)
+    TestFlag = FALSE
+    If InputA < InputB Then TestFlag = TRUE
+    CheckBool TestFlag, FALSE
+
+    HSerPrint "1 < NaN: "
+    InputA = BitsToSingle(0x3F800000)
+    InputB = BitsToSingle(0x7FC00000)
+    TestFlag = FALSE
+    If InputA < InputB Then TestFlag = TRUE
+    CheckBool TestFlag, FALSE
+
+    HSerPrint "NaN > 1: "
+    InputA = BitsToSingle(0x7FC00000)
+    InputB = BitsToSingle(0x3F800000)
+    TestFlag = FALSE
+    If InputA > InputB Then TestFlag = TRUE
+    CheckBool TestFlag, FALSE
+
+    HSerPrint "1e-30 < 2e-30: "
+    InputA = BitsToSingle(0x0DA24260)
+    InputB = BitsToSingle(0x0E224260)
+    TestFlag = FALSE
+    If InputA < InputB Then TestFlag = TRUE
+    CheckBool TestFlag, TRUE
+
+    HSerPrint "3 > 2: "
+    InputA = BitsToSingle(0x40400000)
+    InputB = BitsToSingle(0x40000000)
+    TestFlag = FALSE
+    If InputA > InputB Then TestFlag = TRUE
+    CheckBool TestFlag, TRUE
+
+    HSerPrintCRLF
+    HSerPrint "Passed: "
+    HSerPrint PassCount
+    HSerPrint "  Failed: "
+    HSerPrint FailCount
+    HSerPrintCRLF
+
+    Do Forever
+    Loop
+
+// ---------- Subroutines ---------------------------------
+
+//! Set a Single from its IEEE-754 bit pattern
+Function BitsToSingle ( In SingleBits as Long ) as Single
+    [byte]BitsToSingle = [byte]SingleBits
+    BitsToSingle_H = SingleBits_H
+    BitsToSingle_U = SingleBits_U
+    BitsToSingle_E = SingleBits_E
+End Function
+
+//! Print a comparison result and compare it with the expected one
+Sub CheckBool ( In ResultFlag as Byte, In ExpectedFlag as Byte )
+    If ResultFlag Then
+        HSerPrint "TRUE "
+    Else
+        HSerPrint "FALSE"
+    End If
+    If ResultFlag = ExpectedFlag Then
+        HSerPrintStringCRLF "  PASS"
+        PassCount++
+    Else
+        HSerPrintStringCRLF "  FAIL"
+        FailCount++
+    End If
+End Sub

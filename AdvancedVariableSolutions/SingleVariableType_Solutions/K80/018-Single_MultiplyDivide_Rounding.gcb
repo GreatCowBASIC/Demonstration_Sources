@@ -1,0 +1,118 @@
+/*
+    Single multiply and divide: rounding to the nearest Single
+
+    Shows that a product or quotient is rounded to the nearest Single, not cut short.
+
+    Each test prints the result, its IEEE-754 bit pattern, the expected bit pattern and PASS or FAIL.
+    Inputs are set from their bit patterns so the test does not depend on how the compiler converts a constant.
+    Check a pattern at https://www.h-schmidt.net/FloatConverter/IEEE754.html
+
+    Library fixes proved: B3 (0.1 * 0.1 and 1 / 3 were one bit low) (system.h / string.h, 12 December 2026)
+    Serial terminal: 9600 baud.
+*/
+// Chip Settings
+#CHIP 18F25K80
+    #OPTION Explicit
+
+
+    #DEFINE USART_BAUD_RATE 9600
+    #DEFINE USART_TX_BLOCKING
+    #DEFINE USART_DELAY OFF
+
+
+// *****************************************************************************************************
+
+    //! Wait 200 ms to permit any remote serial terminal to settle.
+      wait 200 ms
+
+// ---------- Variable definition and main program ---------------------------------
+
+    Dim InputA, InputB, Result as Single
+    Dim PassCount, FailCount, TestFlag as Byte
+    PassCount = 0
+    FailCount = 0
+
+    HSerPrintCRLF
+    HSerPrintStringCRLF "Single multiply and divide: rounding to the nearest Single"
+
+    HSerPrint "0.1 * 0.1 = "
+    InputA = BitsToSingle(0x3DCCCCCD)
+    InputB = BitsToSingle(0x3DCCCCCD)
+    Result = InputA * InputB
+    CheckResult Result, "3C23D70B"
+
+    HSerPrint "12345.678 * -0.001 = "
+    InputA = BitsToSingle(0x4640E6B6)
+    InputB = BitsToSingle(0xBA83126F)
+    Result = InputA * InputB
+    CheckResult Result, "C14587E6"
+
+    HSerPrint "1 / 3 = "
+    InputA = BitsToSingle(0x3F800000)
+    InputB = BitsToSingle(0x40400000)
+    Result = InputA / InputB
+    CheckResult Result, "3EAAAAAB"
+
+    HSerPrint "2 / 3 = "
+    InputA = BitsToSingle(0x40000000)
+    InputB = BitsToSingle(0x40400000)
+    Result = InputA / InputB
+    CheckResult Result, "3F2AAAAB"
+
+    HSerPrint "10 / 4 = "
+    InputA = BitsToSingle(0x41200000)
+    InputB = BitsToSingle(0x40800000)
+    Result = InputA / InputB
+    CheckResult Result, "40200000"
+
+    HSerPrint "22 / 7 = "
+    InputA = BitsToSingle(0x41B00000)
+    InputB = BitsToSingle(0x40E00000)
+    Result = InputA / InputB
+    CheckResult Result, "40492492"
+
+    HSerPrint "-7 / 2 = "
+    InputA = BitsToSingle(0xC0E00000)
+    InputB = BitsToSingle(0x40000000)
+    Result = InputA / InputB
+    CheckResult Result, "C0600000"
+
+    HSerPrintCRLF
+    HSerPrint "Passed: "
+    HSerPrint PassCount
+    HSerPrint "  Failed: "
+    HSerPrint FailCount
+    HSerPrintCRLF
+
+    Do Forever
+    Loop
+
+// ---------- Subroutines ---------------------------------
+
+//! Set a Single from its IEEE-754 bit pattern
+Function BitsToSingle ( In SingleBits as Long ) as Single
+    [byte]BitsToSingle = [byte]SingleBits
+    BitsToSingle_H = SingleBits_H
+    BitsToSingle_U = SingleBits_U
+    BitsToSingle_E = SingleBits_E
+End Function
+
+//! Print a result and compare its bit pattern with the expected one
+Sub CheckResult ( In ResultValue as Single, In ExpectedHex as String )
+    Dim ResultHex, ExpectHex as String * 8
+    'Copy the parameter: a string parameter used directly in an If compares the wrong memory (compiler build 1685)
+    ExpectHex = ExpectedHex
+    ResultHex = SingleToHex(ResultValue)
+    HSerPrint SingleToString(ResultValue)
+    HSerPrint "  hex "
+    HSerPrint ResultHex
+    HSerPrint "  expected "
+    HSerPrint ExpectedHex
+    If ResultHex = ExpectHex Then
+        HSerPrintStringCRLF "  PASS"
+        PassCount++
+    Else
+        HSerPrintStringCRLF "  FAIL"
+        FailCount++
+    End If
+End Sub

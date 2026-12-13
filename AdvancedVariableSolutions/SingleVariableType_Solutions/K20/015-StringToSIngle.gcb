@@ -1,3 +1,19 @@
+/*
+
+See https://www.h-schmidt.net/FloatConverter/IEEE754.html
+
+*/
+// Chip Settings
+#CHIP 18F26K20
+    #OPTION Explicit
+    
+
+    #DEFINE USART_BAUD_RATE 9600
+    #DEFINE USART_TX_BLOCKING
+    #DEFINE USART_DELAY OFF
+
+
+// 
 
 wait 500 ms
 '---------- misc variable definition ---------------------------------
@@ -24,8 +40,7 @@ HSerPrintStringCRLF "---------- SingleToString --------------"
 HSerPrint "   SingleToString: "
 HSerPrintStringCRLF SingleToString(mySingle)
 
-If SysByte_STS_Err.0 = 0 Then   'shows no error since it wasn't
-included in parameters
+If SysByte_STS_Err.0 = 0 Then   'shows no error since it wasn't included in parameters
   HSerPrint "Error Code: "
   HSerPrintStringCRLF ByteToBin(SysByte_STS_Err)
 end if

@@ -1,0 +1,125 @@
+/*
+    Single multiply and divide: overflow, underflow and divide by zero
+
+    Shows that a result too large for a Single gives infinity, one too small gives 0, x / 0 gives infinity
+    and 0 / 0 gives NaN (not a number).
+
+    Each test prints the result, its IEEE-754 bit pattern, the expected bit pattern and PASS or FAIL.
+    Inputs are set from their bit patterns so the test does not depend on how the compiler converts a constant.
+    Check a pattern at https://www.h-schmidt.net/FloatConverter/IEEE754.html
+
+    Library fixes proved: B1 (1e20 * 1e20 was 1.27e-37), B2 (1 / 0 was 1.0) (system.h / string.h, 12 December 2026)
+    Serial terminal: 9600 baud.
+*/
+// Chip Settings
+#CHIP 18F25K80
+    #OPTION Explicit
+
+
+    #DEFINE USART_BAUD_RATE 9600
+    #DEFINE USART_TX_BLOCKING
+    #DEFINE USART_DELAY OFF
+
+
+// *****************************************************************************************************
+
+    //! Wait 200 ms to permit any remote serial terminal to settle.
+      wait 200 ms
+
+// ---------- Variable definition and main program ---------------------------------
+
+    Dim InputA, InputB, Result as Single
+    Dim PassCount, FailCount, TestFlag as Byte
+    PassCount = 0
+    FailCount = 0
+
+    HSerPrintCRLF
+    HSerPrintStringCRLF "Single multiply and divide: overflow, underflow and divide by zero"
+
+    HSerPrint "1e20 * 1e20 = "
+    InputA = BitsToSingle(0x60AD78EC)
+    InputB = BitsToSingle(0x60AD78EC)
+    Result = InputA * InputB
+    CheckResult Result, "7F800000"
+
+    HSerPrint "-1e20 * 1e20 = "
+    InputA = BitsToSingle(0xE0AD78EC)
+    InputB = BitsToSingle(0x60AD78EC)
+    Result = InputA * InputB
+    CheckResult Result, "FF800000"
+
+    HSerPrint "1e-20 * 1e-20 = "
+    InputA = BitsToSingle(0x1E3CE508)
+    InputB = BitsToSingle(0x1E3CE508)
+    Result = InputA * InputB
+    CheckResult Result, "00000000"
+
+    HSerPrint "1 / 0 = "
+    InputA = BitsToSingle(0x3F800000)
+    InputB = BitsToSingle(0x00000000)
+    Result = InputA / InputB
+    CheckResult Result, "7F800000"
+
+    HSerPrint "-5 / 0 = "
+    InputA = BitsToSingle(0xC0A00000)
+    InputB = BitsToSingle(0x00000000)
+    Result = InputA / InputB
+    CheckResult Result, "FF800000"
+
+    HSerPrint "0 / 0 = "
+    InputA = BitsToSingle(0x00000000)
+    InputB = BitsToSingle(0x00000000)
+    Result = InputA / InputB
+    CheckResult Result, "7FC00000"
+
+    HSerPrint "1e20 / 1e-20 = "
+    InputA = BitsToSingle(0x60AD78EC)
+    InputB = BitsToSingle(0x1E3CE508)
+    Result = InputA / InputB
+    CheckResult Result, "7F800000"
+
+    HSerPrint "0 / 5 = "
+    InputA = BitsToSingle(0x00000000)
+    InputB = BitsToSingle(0x40A00000)
+    Result = InputA / InputB
+    CheckResult Result, "00000000"
+
+    HSerPrintCRLF
+    HSerPrint "Passed: "
+    HSerPrint PassCount
+    HSerPrint "  Failed: "
+    HSerPrint FailCount
+    HSerPrintCRLF
+
+    Do Forever
+    Loop
+
+// ---------- Subroutines ---------------------------------
+
+//! Set a Single from its IEEE-754 bit pattern
+Function BitsToSingle ( In SingleBits as Long ) as Single
+    [byte]BitsToSingle = [byte]SingleBits
+    BitsToSingle_H = SingleBits_H
+    BitsToSingle_U = SingleBits_U
+    BitsToSingle_E = SingleBits_E
+End Function
+
+//! Print a result and compare its bit pattern with the expected one
+Sub CheckResult ( In ResultValue as Single, In ExpectedHex as String )
+    Dim ResultHex, ExpectHex as String * 8
+    'Copy the parameter: a string parameter used directly in an If compares the wrong memory (compiler build 1685)
+    ExpectHex = ExpectedHex
+    ResultHex = SingleToHex(ResultValue)
+    HSerPrint SingleToString(ResultValue)
+    HSerPrint "  hex "
+    HSerPrint ResultHex
+    HSerPrint "  expected "
+    HSerPrint ExpectedHex
+    If ResultHex = ExpectHex Then
+        HSerPrintStringCRLF "  PASS"
+        PassCount++
+    Else
+        HSerPrintStringCRLF "  FAIL"
+        FailCount++
+    End If
+End Sub
