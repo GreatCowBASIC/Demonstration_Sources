@@ -216,6 +216,7 @@ Sub SetBigAnswer (In LowPart as Long, In HighPart as Long)
 End Sub
 
 Sub CheckBig (In TestName as String, In ExpectedLow as Long, In ExpectedHigh as Long)
+  PulseOut PORTA.0, 100 ms
   [byte]ActualLowPart = [byte]SysChange1690Answer
   ActualLowPart_H = SysChange1690Answer_H
   ActualLowPart_U = SysChange1690Answer_U
@@ -242,6 +243,7 @@ Sub CheckBig (In TestName as String, In ExpectedLow as Long, In ExpectedHigh as 
 End Sub
 
 Sub CheckLong (In TestName as String, In ActualValue as Long, In ExpectedValue as Long)
+  PulseOut PORTA.0, 100 ms
   HSerPrint TestName
   HSerPrint " 0x"
   HSerPrint LongToHex(ActualValue)

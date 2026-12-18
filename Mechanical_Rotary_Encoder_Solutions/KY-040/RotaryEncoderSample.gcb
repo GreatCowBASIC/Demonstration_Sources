@@ -1,0 +1,210 @@
+/*
+A program for GCBASIC.
+--------------------------------------------------------------------------------------------------------------------------------
+This program demonstrates the use of a 'KY-040' rotary encoder. When rotated, the encoder generates a Gray code across its 
+two outputs (labeled A and B, or CLK and DT), which encodes both the incremental movement and the direction of rotation. 
+The rotary encoder always locks into place in the Gray code at the points where both outputs are connected to the 
+common terminal (called C or GND). 
+'_     ___     ___    
+' |___|   |___|   |___  A
+'     ___     ___     
+'|___|   |___|   |___|  B
+'  |       |       |    detent
+'Use of the rotary encoder ‘KY-040‘
+For easier use, this program uses a function that is called in the main loop and does not rely on interrupts. 
+To allow the 'C' terminal of the rotary encoder to be connected to either VSS or VDD within the circuit, 
+the encoder's resting position (detent position) is read once at the start of the program.
+
+Attention: This program will not work with rotary encoders that lock into a high (H) or low (L) state at their 
+outputs - a behavior characteristic of some ALPS rotary encoders. If in doubt, you can easily determine the type 
+of rotary encoder by connecting two LEDs to its outputs and rotating it slowly.
+
+
+Note: the KY-040 has only half as many detents per Gray code cycle as the ALPS EC11, so each type needs its own
+software. This function is intended for the KY-040.
+
+Wiring: the common terminal (C) of the encoder and of its push button may go to either VDD or VSS; the
+software adapts to either (the resting state is read once at start-up).
+
+Direction: define the constant ENCODER_REVERSED to reverse the direction of rotation. This is useful when a PCB
+already exists and the value counts the wrong way. The alternative is to swap the A and B connections.
+
+Credits:  The idea follows Joe Rocci's post of 8 June 2014. The starting point was the file 'Encoder.h' by
+          Thomas Henry (alias Anonymous).
+          https://sourceforge.net/p/gcbasic/discussion/629990/thread/0dc31884/
+
+Source:   Great Cow BASIC forum, Contributors: "Use of the rotary encoder 'KY-040' - implemented via a function -
+          no interrupts required"
+          https://sourceforge.net/p/gcbasic/discussion/629990/thread/c719f85360/
+@author   Ralf Pagel
+@licence	GPL
+@version  1.0
+@date   	16.12.2026
+********************************************************************************/
+
+// ----- Configuration
+
+#chip 16f1459, 16
+#config OSC = HS
+#option explicit            ; All variables must be declared!
+
+
+// ----- Constants
+; LCD connection constants
+#define HI2C_BAUD_RATE 100
+#define HI2C_DATA  PORTB.4
+#define HI2C_CLOCK PORTB.6
+#define LCD_IO 10           ; type 10 LCD 12C adapter - YwRobot LCD1602
+#define LCD_WIDTH 16        ; specified lcd width
+
+; rotary encoder constants
+#define ENCODER_A	 PORTC.3  ; rotary encoder A - Balanced 2-Bit Gray Code
+#define ENCODER_B	 PORTC.4  ; rotary encoder B - Balanced 2-Bit Gray Code
+#define ENCODER_SW PORTC.5  ; push button in rotary encoder
+#define ENCODER_REVERSED    ; is only required if the direction of rotation is to be reversed
+
+// ----- Define Hardware settings
+; LCD settings
+Dir HI2C_DATA in
+Dir HI2C_CLOCK in
+HI2CMode Master
+
+; rotary encoder settings
+Dir ENCODER_A in    ; sometimes called CLK
+Dir ENCODER_B in    ; sometimes called DT
+Dir ENCODER_SW in   ; the push button
+
+
+// ----- Variables
+; variables for rotary encoder
+Dim enc_prev as Byte
+Dim enc_value as Byte
+Dim enc_temp as Byte
+Dim enc_stor as Byte
+Dim enc_ret as Byte
+Dim enc_tmp as Byte
+Dim pushed as Bit
+Dim turned as Bit
+Dim relaxAB as Bit
+Dim relaxSW as Bit
+Dim tmpBit as Bit
+
+; common variables
+Dim counter as Byte
+
+
+// ----- Main body of program commences here.
+relaxAB = ENCODER_A   ; copy the pin state (with A abd B is relaxed)
+relaxSW = ENCODER_SW  ; copy the pin state (with relaxed switch)
+enc_value = 0
+enc_prev = 0
+enc_stor = 0
+counter = 0
+Dim wasPushed as Bit
+wasPushed = 0
+
+CLS
+Print "Ralf Pagel"             ; splash: author and date for 2 s
+Locate 1, 0
+Print "Dec 26"
+wait 2 s
+CLS
+Print "KY-040 test"            ; line 1 = title, never rewritten
+Gosub ShowCounter
+
+mainloop:
+
+    ; Read the rotary encoder and add the returned value
+    counter = counter + KY040_ENCODER()   ; add 0, 1 or -1
+
+    ; Example of a value limit
+    if counter > 200 then counter = 99
+    if counter > 99 then counter = 0
+
+    if pushed then
+      ; switch is down: show "Pushed" on line 2 until it is released
+      if wasPushed = 0 then
+        wasPushed = 1
+        Locate 1, 0
+        Print "Pushed          "
+      end if
+    else
+      if wasPushed = 1 then
+        ; just released: show "Released" for 1 s, then back to the score
+        wasPushed = 0
+        Locate 1, 0
+        Print "Released        "
+        wait 1 s
+        Gosub ShowCounter
+      else
+        ; only redraw line 2 when the value has changed
+        if turned then Gosub ShowCounter
+      end if
+    end if
+
+goto mainloop
+
+
+ShowCounter:
+    Locate 1, 0
+    Print "                "                ; blank line 2 first
+    Locate 1, 0
+    Print counter
+    Return
+end
+
+
+// ----- Support methods.  Subroutines and Functions
+
+function KY040_ENCODER() as Byte
+  ; This function must be polled with at least four times the encoder's click rate.
+  ; Returns '0' if no click ocur, '1' if turns clockwise, '255' if turns counterclockwise
+  ; Additional set/reset the bit variables turned and puehed.
+  ; My thanks go to Thomas Henry for his work from 6/7/2014, which was my inspiration:
+  ; https://sourceforge.net/p/gcbasic/discussion/629990/thread/0dc31884/
+  ;
+  enc_prev.3 = enc_prev.1           ; shift last value over
+  enc_prev.2 = enc_prev.0
+#ifdef ENCODER_REVERSED
+  enc_prev.1 = ENCODER_A            ; read in new value
+  enc_prev.0 = ENCODER_B
+#else
+  enc_prev.1 = ENCODER_B            ; read in new value
+  enc_prev.0 = ENCODER_A
+#endif
+  ; normalizes the polarity – it works without it too, but not as well
+  if relaxAB = 1 then
+    enc_prev = enc_prev xor 0b00000011
+  end if
+  readTable enc_states, enc_prev + 1, enc_temp  ; get 0, -1 or 1 (the table begins at 1)
+  enc_value += enc_temp             ; add the new offset
+  enc_temp = enc_value              ; 4 states per detent,
+  rotate enc_temp right             ; so divide by 4
+  rotate enc_temp right
+  enc_temp = enc_temp & 0b00001111  ; max. 15
+  enc_ret = 0
+  turned = 0
+  if enc_stor <> enc_temp then
+    enc_ret = enc_temp - enc_stor       ; clockwise: enc_ret = 1 (= +1), counterclockwise: enc_ret = 255 (= -1)
+    if enc_ret = 15 then enc_ret = 255  ; need a correction: it's counterclockwise (= -1)
+    if enc_ret = 241 then enc_ret = 1   ; need a correction: it's clockwise (= +1)
+    enc_stor = enc_temp
+    turned = 1
+  end if 
+  KY040_ENCODER = enc_ret
+  ; Retrieve the status of the push button.
+  pushed = 0
+  if relaxSW = 1 then
+    if ENCODER_SW = 0 then pushed = 1
+  else
+    if ENCODER_SW = 1 then pushed = 1
+  end if
+end function
+
+
+Table enc_states as Byte
+  ; zero states represent contact bounce between detents
+  0, 255, 1, 0, 1, 0, 0, 255, 255, 0, 0, 1, 0, 1, 255, 0
+End Table
+
+

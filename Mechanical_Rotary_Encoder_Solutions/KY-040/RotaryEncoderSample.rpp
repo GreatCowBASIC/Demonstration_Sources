@@ -1,0 +1,11 @@
+[Real Pic Simulator]
+Version=1.3.0.0
+HexFile=RotaryEncoderSample.build\RotaryEncoderSample.hex
+Processor=16F1459
+RealFrequency=16000000
+SimFrequency=16000000
+[Visual]
+LcdOpts0=0,3,78,0,1
+Component0=05,0040,0040,000000018104006B8106006C
+Component1=12,0040,0140,00504F5254432E332C504F5254432E342C504F5254432E35
+

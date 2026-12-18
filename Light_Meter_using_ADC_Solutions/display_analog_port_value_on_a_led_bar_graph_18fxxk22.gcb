@@ -28,30 +28,30 @@
 
 ; ----- Main body of program commences here.
 
-    Start:
+    StartCode:
 
     'Light all LEDs if pot turned all way to right
     If ReadAD(AN0) > 200 Then
               PORTC = b'00001111'
-              Goto Start
+              Goto StartCode
     end if
 
     'Three LEDs lit
     If ReadAD(AN0) > 150 Then
               PORTC = b'00000111'
-              Goto Start
+              Goto StartCode
     end if
 
     'Two LEDs lit
     If ReadAD(AN0) > 80 Then
               PORTC = b'00000011'
-              Goto Start
+              Goto StartCode
     end if
 
     'One LED lit
     If ReadAD(AN0) > 10 Then
               PORTC = b'00000001'
-              Goto Start
+              Goto StartCode
     end if
 
     'All LEDs off, Pot all way to left
@@ -59,6 +59,6 @@
               PORTC = 0
     end if
 
-    Goto Start
+    Goto StartCode
 
     end
